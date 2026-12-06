@@ -115,7 +115,9 @@ test(
       },
       commandReply: async (command) => {
         commands.push(command);
-        return async () => ({ text: 'Fixture command', attachments: [] });
+        const reply = { text: 'Fixture command', attachments: [] };
+        // Works with both commandReply shapes: the reply itself, or a composer that returns it.
+        return Object.assign(async () => reply, reply);
       },
       answer: async (text) => {
         answers.push(text);

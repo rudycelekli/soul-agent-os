@@ -307,11 +307,15 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
       `${dashboardAgentCreate}  const onboardingProfile = createOnboardingProfile({\n`,
       dashboardAgentLine,
     ],
-    ['      manage: createTurnManage({\n', manageWrapper, manageWrapperLine],
     [
       '        activityLog,\n      }),\n      requestPayment:',
       '        activityLog,\n      })),\n      requestPayment:',
-      '        activityLog,\n      })),\n      requestPayment:',
+      "if (action.startsWith('business_profile_'))",
+    ],
+    [
+      '      manage: createTurnManage({\n',
+      manageWrapper,
+      "if (action.startsWith('business_profile_'))",
     ],
     [
       "            : action === 'NOD_limits_update'\n              ? withTurnLock(turnLock, (client) => ledger.setLimits(args, 'agent', client))\n",
