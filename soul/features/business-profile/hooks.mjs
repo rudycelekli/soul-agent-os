@@ -79,8 +79,18 @@ export function applyBusinessProfileHooks(edit) {
     writeWorkspaceFile: (turn, path, bytes) => workspace.writeArtifact(turn.threadId, path, bytes),
   });
 `;
-  const agentRequest = "        if (action.startsWith('business_profile_'))\n";
-  const agentRequestCall = `${agentRequest}          return businessAgent.request(action, args, { turn, provenance, signal, admit });
+  /* Upstream moved the turn-manage dispatch into turn-manage.ts (#1755), so the business actions are routed by wrapping createTurnManage in composition.ts. */
+  const manageWrapperLine = '      manage: ((manage: ReturnType<typeof createTurnManage>) =>';
+  const manageWrapper = `${manageWrapperLine}
+        async (...call: Parameters<ReturnType<typeof createTurnManage>>) => {
+          const [turn, action, args, input] = call;
+          const { admit, signal, ...provenance } = input;
+          if (action.startsWith('business_profile_'))
+            return businessAgent.request(action, args, { turn, provenance, signal, admit });
+          if (action.startsWith('business_dashboard_'))
+            return businessDashboardAgent.request(action, args, { turn, provenance, signal, admit });
+          return manage(...call);
+        })(createTurnManage({
 `;
   const agentExecute =
     '                      ? businessDashboardAgent.execute(action, args, client)\n';
@@ -100,9 +110,6 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
     trust: () => trust,
     approvals: () => approvals,
   });
-`;
-  const dashboardAgentRequest = "        if (action.startsWith('business_dashboard_'))\n";
-  const dashboardAgentRequestCall = `${dashboardAgentRequest}          return businessDashboardAgent.request(action, args, { turn, provenance, signal, admit });
 `;
   const dashboardImportLine = "import { createBusinessDashboard } from './business-dashboard.ts';";
   const dashboardLine = '  const businessDashboard = createBusinessDashboard({';
@@ -300,15 +307,11 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
       `${dashboardAgentCreate}  const onboardingProfile = createOnboardingProfile({\n`,
       dashboardAgentLine,
     ],
+    ['      manage: createTurnManage({\n', manageWrapper, manageWrapperLine],
     [
-      "        if (action === 'limits_update') {\n",
-      `${agentRequestCall}        if (action === 'limits_update') {\n`,
-      agentRequest,
-    ],
-    [
-      "        if (action === 'limits_update') {\n",
-      `${dashboardAgentRequestCall}        if (action === 'limits_update') {\n`,
-      dashboardAgentRequest,
+      '        activityLog,\n      }),\n      requestPayment:',
+      '        activityLog,\n      })),\n      requestPayment:',
+      '        activityLog,\n      })),\n      requestPayment:',
     ],
     [
       "            : action === 'NOD_limits_update'\n              ? withTurnLock(turnLock, (client) => ledger.setLimits(args, 'agent', client))\n",
@@ -388,8 +391,8 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
   const appRoute = "{path === '/business' && <Business onAsk={askInChat} />}";
   edit('src/web/app.tsx', [
     [
-      "import { Apps } from './pages/apps';\n",
-      `import { Apps } from './pages/apps';\n${appImport}\n`,
+      "import { Chat } from './pages/chat';\n",
+      `import { Chat } from './pages/chat';\n${appImport}\n`,
       appImport,
     ],
     [

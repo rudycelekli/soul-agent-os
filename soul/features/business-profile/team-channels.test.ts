@@ -115,7 +115,7 @@ test(
       },
       commandReply: async (command) => {
         commands.push(command);
-        return { text: 'Fixture command', attachments: [] };
+        return async () => ({ text: 'Fixture command', attachments: [] });
       },
       answer: async (text) => {
         answers.push(text);
