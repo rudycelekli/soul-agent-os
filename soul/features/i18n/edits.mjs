@@ -449,5 +449,29 @@ export const edits = {
     ["'Soul couldn’t finish setup. Try again.'", "t('Soul couldn’t finish setup. Try again.')"],
     ['              Try again\n', "              {t('Try again')}\n"],
   ],
+  'src/web/pages/artifacts.tsx': [
+    [
+      '{typeLabels[entry.type]} · Version {entry.version} ·',
+      "{t(typeLabels[entry.type])} ·{' '}\n                    {t('Version {version}', { version: entry.version })} ·",
+    ],
+    ['title="Delete"', "title={t('Delete')}"],
+    ['placeholder="Search"', "placeholder={t('Search')}"],
+    ['aria-label="Search by title"', "aria-label={t('Search by title')}"],
+    ['label="Sort"', "label={t('Sort')}"],
+    ['title={`Sort: ${sortLabels[sort]}`}', "title={`${t('Sort')}: ${t(sortLabels[sort])}`}"],
+    ['{sortLabels[item]}', '{t(sortLabels[item])}'],
+    ['aria-label="Show one type"', "aria-label={t('Show one type')}"],
+    ['{typeLabels[item]}', '{t(typeLabels[item])}'],
+    ['<Loading label="Loading artifacts" />', "<Loading label={t('Loading artifacts')} />"],
+    [
+      '{search ? `Nothing matches “${search}”.` : `Nothing in ${typeLabels[type!]} yet.`}',
+      "{search\n                  ? t('Nothing matches “{search}”.', { search })\n                  : t('Nothing in {type} yet.', { type: t(typeLabels[type!]) })}",
+    ],
+    ['>No artifacts yet<', ">{t('No artifacts yet')}<"],
+    [
+      '                  Every file Soul shares is kept here, with every version: pages, documents,\n                  presentations, spreadsheets and images.\n',
+      "                  {t(\n                    'Every file Soul shares is kept here, with every version: pages, documents, presentations, spreadsheets and images.',\n                  )}\n",
+    ],
+  ],
   'src/web/components/page-title.tsx': [['{item.label}', '{t(item.label)}']],
 };
