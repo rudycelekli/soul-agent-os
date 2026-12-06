@@ -115,7 +115,9 @@ test(
       },
       commandReply: async (command) => {
         commands.push(command);
-        return { text: 'Fixture command', attachments: [] };
+        // Nod 0.10.9 returns a reply function; older versions return the reply itself.
+        const reply = { text: 'Fixture command', attachments: [] };
+        return Object.assign(async () => reply, reply);
       },
       answer: async (text) => {
         answers.push(text);
