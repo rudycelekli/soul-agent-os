@@ -456,8 +456,8 @@ export function createDesktopUpdater({
       return ready;
     },
     check() {
-      if (disposed) return Promise.reject(new Error('Nod is closing.'));
-      if (restarting) return Promise.reject(new Error('Nod is restarting.'));
+      if (disposed) return Promise.reject(new Error('Soul is closing.'));
+      if (restarting) return Promise.reject(new Error('Soul is restarting.'));
       if (checking) return checking;
       checking = (async () => {
         onStatus('checking');
@@ -491,7 +491,7 @@ export function createDesktopUpdater({
               );
             const unavailable = () =>
               finish(new Error('The selected desktop update is unavailable.'));
-            const aborted = () => finish(new Error('Nod is closing.'));
+            const aborted = () => finish(new Error('Soul is closing.'));
             const timeout = setTimeout(
               () => finish(new Error('The desktop update download timed out.')),
               downloadTimeout,
@@ -540,7 +540,7 @@ export function createNoticeUpdater({ source, currentVersion, command, onStatus 
   return {
     ready: undefined,
     check() {
-      if (disposed) return Promise.reject(new Error('Nod is closing.'));
+      if (disposed) return Promise.reject(new Error('Soul is closing.'));
       if (!checking) onStatus('checking');
       checking ??= source
         .latest(currentVersion, controller.signal)
@@ -551,7 +551,7 @@ export function createNoticeUpdater({ source, currentVersion, command, onStatus 
         });
       return checking;
     },
-    restart: () => Promise.reject(new Error(`Update Nod with your package manager: ${command}`)),
+    restart: () => Promise.reject(new Error(`Update Soul with your package manager: ${command}`)),
     dispose() {
       disposed = true;
       controller.abort();

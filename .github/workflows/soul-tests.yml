@@ -1,0 +1,49 @@
+name: Soul tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Give the test database enough connections
+        timeout-minutes: 5
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -c "ALTER SYSTEM SET max_connections = 300"
+          docker restart ${{ job.services.postgres.id }}
+          until pg_isready -h localhost -U postgres; do sleep 1; done
+          test "$(psql -h localhost -U postgres -tAc 'show max_connections')" = 300
+      - run: pnpm run typecheck
+      - run: pnpm run lint
+      - run: pnpm test
+      - run: node --test soul/site/build.test.mjs
+      - run: node --test soul/patches.test.mjs
+      - name: Soul changes apply once and stay applied
+        run: node soul/apply.mjs && git diff --exit-code && test -z "$(git status --porcelain)"

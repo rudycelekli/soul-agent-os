@@ -1,3 +1,4 @@
+import { t } from '../../../lib/i18n';
 import {
   useEffect,
   useLayoutEffect,
@@ -41,11 +42,11 @@ type State = {
 };
 
 const prompts: Record<Question, string> = {
-  scope: 'Where would you like my help?',
-  roles: 'What do you do?',
-  whoFor: 'Who is it for?',
-  size: 'How big is your company?',
-  jobs: 'What would you like to take off your plate?',
+  scope: t('Where would you like my help?'),
+  roles: t('What do you do?'),
+  whoFor: t('Who is it for?'),
+  size: t('How big is your company?'),
+  jobs: t('What would you like to take off your plate?'),
 };
 
 const fresh: State = {
@@ -86,7 +87,8 @@ function trimmed(profile: OnboardingProfile): OnboardingProfile {
 }
 
 function label(list: readonly { id: string; label: string }[], id?: string) {
-  return list.find((item) => item.id === id)?.label;
+  const found = list.find((item) => item.id === id)?.label;
+  return found && t(found);
 }
 
 function answer(question: Question, profile: OnboardingProfile) {
@@ -175,7 +177,7 @@ function Other({
     return (
       <button type="button" className="ob-chip" onClick={onOpen}>
         <Pencil size={16} aria-hidden="true" />
-        Something else
+        {t('Something else')}
       </button>
     );
   return (
@@ -183,8 +185,8 @@ function Other({
       <Pencil size={16} aria-hidden="true" />
       <input
         type="text"
-        aria-label="Something else"
-        placeholder="Something else"
+        aria-label={t('Something else')}
+        placeholder={t('Something else')}
         value={value}
         maxLength={profileTextChars}
         autoFocus
@@ -201,7 +203,7 @@ function Other({
       <button
         type="button"
         className="ob-chip-action"
-        aria-label="Clear something else"
+        aria-label={t('Clear something else')}
         onClick={onAction}
       >
         <X size={16} aria-hidden="true" />
@@ -216,7 +218,7 @@ function Reply({ text, onEdit, disabled }: { text: string; onEdit(): void; disab
       <button
         type="button"
         className="ob-reply-edit"
-        aria-label="Edit answer"
+        aria-label={t('Edit answer')}
         onClick={onEdit}
         disabled={disabled}
       >
@@ -381,7 +383,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
           on={profile.scope === option.id}
           onClick={() => settle('scope', { ...profile, scope: option.id })}
         >
-          {option.label}
+          {t(option.label)}
         </Chip>
       ));
     if (question === 'size')
@@ -391,7 +393,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
           on={profile.companySize === option.id}
           onClick={() => settle('size', { ...profile, companySize: option.id })}
         >
-          {option.label}
+          {t(option.label)}
         </Chip>
       ));
     if (question === 'whoFor')
@@ -401,7 +403,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
           on={profile.whoFor === option.id}
           onClick={() => settle('whoFor', { ...profile, whoFor: option.id })}
         >
-          {option.label}
+          {t(option.label)}
         </Chip>
       ));
     if (question === 'roles')
@@ -415,7 +417,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
               on={profile.roles.includes(option.id)}
               onClick={() => toggleRole(option.id)}
             >
-              {option.label}
+              {t(option.label)}
             </Chip>
           )),
         <Other
@@ -439,7 +441,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
     return [
       ...profileJobs.map((option) => (
         <Chip key={option.id} check on={has(option.id)} onClick={() => toggleJob(option.id)}>
-          {option.label}
+          {t(option.label)}
         </Chip>
       )),
       <Other
@@ -477,15 +479,17 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
           ...(first
             ? [
                 <Bubble>
-                  <strong>Tell me a bit about yourself so I can help from day one.</strong>
+                  <strong>{t('Tell me a bit about yourself so I can help from day one.')}</strong>
                   {usageShared &&
-                    ' I also share your answers with the Nod team to improve Nod. You can turn that off in Settings.'}
+                    t(
+                      ' I also share your answers with the Soul team to improve Soul. You can turn that off in Settings.',
+                    )}
                 </Bubble>,
               ]
             : []),
           <Bubble>
             <strong>{prompts[question]}</strong>
-            {(question === 'roles' || question === 'jobs') && ' Pick as many as you like.'}
+            {(question === 'roles' || question === 'jobs') && t(' Pick as many as you like.')}
           </Bubble>,
         ]}
       />,
@@ -501,7 +505,7 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
     turns.push(
       <Reply
         key={`${question}-answered`}
-        text={answer(question, profile) ?? 'Skipped'}
+        text={answer(question, profile) ?? t('Skipped')}
         onEdit={() => edit(question)}
         disabled={saving}
       />,
@@ -542,9 +546,9 @@ export function About({ arrived, quiet, onNext, onBack, usageShared }: StepProps
               : undefined
             : () => skip(current)
         }
-        skipLabel={current === 'done' ? 'Retry sharing' : 'Not now'}
+        skipLabel={current === 'done' ? t('Retry sharing') : t('Not now')}
         onNext={ready}
-        nextLabel={canContinue ? 'Continue without retrying' : 'Continue'}
+        nextLabel={canContinue ? t('Continue without retrying') : t('Continue')}
         busy={saving}
       />
     </section>

@@ -1,6 +1,7 @@
 import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { layoutSchema, widgetCatalog } from '../shared/business-dashboard.ts';
 import { shorten } from '../shared/text.ts';
 
 const apps: Record<string, string> = {
@@ -35,17 +36,23 @@ export function actionTitle(action: string) {
 const nodActions: Array<[string, string]> = [
   ['NOD_browser', 'Continue in the browser'],
   ['NOD_vault_allow', 'Use a saved sign-in'],
+  ['NOD_business_profile_update', 'Update the business profile'],
+  ['NOD_business_profile_add_photo', 'Add a business photo'],
+  ['NOD_business_dashboard_update', 'Update the business dashboard'],
+  ['NOD_business_profile_person_save', 'Save a person in the business'],
+  ['NOD_business_profile_person_remove', 'Remove a person from the business'],
+  ['NOD_business_profile_team_settings_save', 'Change who can write to Soul'],
   ['NOD_limits_update', 'Change spending limits'],
-  ['NOD_bug_report_send', 'Send a bug report to the Nod team'],
+  ['NOD_bug_report_send', 'Send a bug report to the Soul team'],
   ['NOD_model_select', 'Change the model'],
-  ['NOD_notification_preferences_update', 'Change Nod settings'],
+  ['NOD_notification_preferences_update', 'Change Soul settings'],
   ['NOD_schedule_pause', 'Pause a schedule'],
   ['NOD_schedule_cancel', 'Pause a schedule'],
   ['NOD_schedule_create', 'Create a schedule'],
   ['NOD_schedule_', 'Change a schedule'],
   ['NOD_memory_', 'Change memory'],
   ['NOD_rules', 'Change your rules'],
-  ['NOD_', 'Change a Nod setting'],
+  ['NOD_', 'Change a Soul setting'],
 ];
 
 export function approvalTitle(action: string) {
@@ -540,10 +547,31 @@ export function actionTarget(
       const target = details?.targetModel as { model?: unknown; for?: unknown } | undefined;
       const model = words(target?.model)[0];
       const work = words(target?.for)[0];
-      return model && work && work !== 'when the owner talks to Nod'
+      return model && work && work !== 'when the owner talks to Soul'
         ? `${model} for ${work}`
         : model;
     }
+    if (action === 'NOD_business_profile_update')
+      return Object.keys((args.changes ?? {}) as Record<string, unknown>).join(', ');
+    if (action === 'NOD_business_profile_add_photo')
+      return typeof args.caption === 'string' && args.caption.trim()
+        ? quoted(args.caption.trim())
+        : 'photo';
+    if (action === 'NOD_business_dashboard_update')
+      return (
+        (layoutSchema.shape.widgets.safeParse(args.widgets).data ?? [])
+          .map(({ id, size }) => `${widgetCatalog[id].title}${size === 'wide' ? ' (wide)' : ''}`)
+          .join(', ') || 'no cards'
+      );
+    if (
+      action === 'NOD_business_profile_person_save' ||
+      action === 'NOD_business_profile_person_remove'
+    )
+      return typeof details?.person === 'string' ? quoted(details.person) : 'person';
+    if (action === 'NOD_business_profile_team_settings_save')
+      return args.restrictToAllowlist
+        ? 'generic reply to unknown numbers'
+        : 'no reply to unknown numbers';
     if (action === 'NOD_limits_update')
       return [
         'monthlyUsd' in args && dollarsOrNone(args.monthlyUsd, 'monthly limit'),

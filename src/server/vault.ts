@@ -484,7 +484,7 @@ export async function createVault(pool: Pool, options: VaultOptions) {
       .catch(() => {
         keyPromise = undefined;
         throw new VaultError(
-          'Nod can’t open your Vault. Restore the Vault key and restart Nod.',
+          'Soul can’t open your Vault. Restore the Vault key and restart Soul.',
           503,
         );
       });

@@ -1857,7 +1857,7 @@ test('malformed methods and namespaces never reach a computer or filesystem path
   }
 });
 
-test('a failed workspace browser action names only Nod-authored reasons', async () => {
+test('a failed workspace browser action names only Soul-authored reasons', async () => {
   let failure: Error = new RuntimeTimeLimitError();
   const fixture = await harness({
     computer: {
@@ -9009,7 +9009,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           step: null, site: null, since: '2026-11-19T12:00:00Z' }];
         await act(async () => event({ type: 'activity', items: activity }));
         const approval = { ...message('pending-approval', 'Synthetic pending change'),
-          approval: { id: 'synthetic-approval', state: 'pending', title: 'Save change', app: 'Nod', slug: 'nod' } };
+          approval: { id: 'synthetic-approval', state: 'pending', title: 'Save change', app: 'Soul', slug: 'nod' } };
         await complete(reads[1], state([saved, message('newer-reply', 'Synthetic newer reply'), approval]));
         assert.ok(document.querySelector('[data-message-id="newer-reply"]'));
         assert.ok(document.querySelector('[data-message-id="pending-approval"] button'));
@@ -10128,7 +10128,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await tick();
         assert.equal(Number.parseFloat(tooltip.style.left), first + 120);
         let clicked = 0;
-        await render(h(Button, { disabled: true, title: 'A spending limit pauses control', onClick() { clicked++; } }, 'Return to Nod'));
+        await render(h(Button, { disabled: true, title: 'A spending limit pauses control', onClick() { clicked++; } }, 'Return to Soul'));
         const button = document.querySelector('button');
         assert.equal(button.disabled, true);
         const target = document.querySelector('[data-tooltip-trigger]');
