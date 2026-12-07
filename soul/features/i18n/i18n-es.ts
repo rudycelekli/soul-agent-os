@@ -166,8 +166,8 @@ export const spanish: Record<string, string> = {
     'Comparto datos básicos de uso, incluidas tus respuestas de Sobre ti y las pantallas que abres, pero nunca tus mensajes ni grabaciones de pantalla. Puedes desactivarlo en Ajustes.',
   'I work with most AI providers. Which one do you want me to use? You can change it later.':
     'Trabajo con la mayoría de los proveedores de IA. ¿Cuál quieres que use? Puedes cambiarlo después.',
-  'I’ll check the connection in the background. You can continue.':
-    'Revisaré la conexión en segundo plano. Puedes continuar.',
+  'I’ll finish checking in the background. You can continue.':
+    'Terminaré de revisar en segundo plano. Puedes continuar.',
   'I’ll use this model for every reply. You can change it any time.':
     'Usaré este modelo para cada respuesta. Puedes cambiarlo cuando quieras.',
   'I’m here to take things off your plate. Connect your email and I’ll look through your recent messages to suggest a few tasks I can handle for you.':

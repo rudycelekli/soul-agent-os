@@ -776,8 +776,29 @@ function AccountApp({
     if (!desktopSettingsAvailable()) return <ServerAccess onConnected={sessionState.refresh} />;
     else
       return (
-        <main className="empty-state">
-          <p>Open Soul in the desktop app.</p>
+        <main className="initial-loading">
+          <Notice>
+            {path !== '/'
+              ? 'This page needs an updated desktop app or a fresh connection.'
+              : 'Soul could not confirm your desktop session.'}
+          </Notice>
+          <div className="notice-actions">
+            {path !== '/' && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  window.history.replaceState(null, '', '/');
+                  setPath('/');
+                  void sessionState.refresh();
+                }}
+              >
+                Back to chat
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => void sessionState.refresh()}>
+              Try again
+            </Button>
+          </div>
         </main>
       );
   if (sessionState.loading) return <SetupProgress title="Opening Soul…" />;

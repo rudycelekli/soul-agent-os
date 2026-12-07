@@ -295,8 +295,8 @@ export const edits = {
       "t('Choose another model or continue with this one.')",
     ],
     [
-      "'I’ll check the connection in the background. You can continue.'",
-      "t('I’ll check the connection in the background. You can continue.')",
+      "'I’ll finish checking in the background. You can continue.'",
+      "t('I’ll finish checking in the background. You can continue.')",
     ],
     [
       "'I’ll use this model for every reply. You can change it any time.'",
