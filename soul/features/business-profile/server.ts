@@ -7,8 +7,8 @@ import {
   businessFieldPaths,
   businessProfileNote,
   businessProfileSchema,
-  businessSections,
-  businessFields,
+  normalizeBusinessProfile,
+  normalizeBusinessSources,
   photoAlbumSchema,
   photoCaptionMax,
   photoMaxBytes,
@@ -54,15 +54,6 @@ export const photoEditSchema = z
   });
 
 const photoOrderSchema = z.strictObject({ ids: z.array(z.uuid()).max(photoMaxCount) });
-
-function emptyProfile(): BusinessProfile {
-  return Object.fromEntries(
-    businessSections.map((section) => [
-      section,
-      Object.fromEntries(businessFields[section].map((field) => [field.key, null])),
-    ]),
-  ) as BusinessProfile;
-}
 
 function photoInfo(row: Record<string, unknown>): PhotoInfo {
   return {
@@ -128,8 +119,8 @@ export function createBusinessProfile(options: {
     );
     const row = rows[0];
     return {
-      profile: (row?.profile as BusinessProfile | undefined) ?? emptyProfile(),
-      sources: (row?.sources ?? {}) as Record<FieldPath, FieldSource>,
+      profile: normalizeBusinessProfile(row?.profile),
+      sources: normalizeBusinessSources(row?.sources) as Record<FieldPath, FieldSource>,
       revision: (row?.revision as string | undefined) ?? null,
       photos: photos.rows.map(photoInfo),
     };
@@ -155,8 +146,9 @@ export function createBusinessProfile(options: {
           409,
           'The business profile changed since you opened it. Reload it and apply your edit again.',
         );
-      const next = (rows[0]?.profile as BusinessProfile | undefined) ?? emptyProfile();
-      const sources = { ...(rows[0]?.sources ?? {}) } as Record<string, FieldSource>;
+      // A profile saved before fields were added, removed or renamed is brought to today's shape first.
+      const next = normalizeBusinessProfile(rows[0]?.profile);
+      const sources = normalizeBusinessSources(rows[0]?.sources) as Record<string, FieldSource>;
       const at = new Date().toISOString();
       for (const path of businessFieldPaths) {
         if (!(path in parsed)) continue;
@@ -188,9 +180,7 @@ export function createBusinessProfile(options: {
         'SELECT profile FROM business_profiles WHERE owner_id = $1',
         [ownerId],
       );
-      const note = safeBusinessNote(
-        (rows[0]?.profile as BusinessProfile | undefined) ?? emptyProfile(),
-      );
+      const note = safeBusinessNote(normalizeBusinessProfile(rows[0]?.profile));
       if (note) await memory.restate([{ area: 'about', slug: 'business', text: note }]);
       else
         await memory.edit((tree) => {

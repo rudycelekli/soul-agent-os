@@ -115,8 +115,8 @@ test(
       },
       commandReply: async (command) => {
         commands.push(command);
+        // Nod 0.10.9 returns a reply function; older versions return the reply itself.
         const reply = { text: 'Fixture command', attachments: [] };
-        // Works with both commandReply shapes: the reply itself, or a composer that returns it.
         return Object.assign(async () => reply, reply);
       },
       answer: async (text) => {

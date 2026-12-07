@@ -64,11 +64,7 @@ export function Welcome({
       <div className="ob-welcome-content">
         <h1 className="ob-welcome-wordmark" aria-label="Soul">
           <NodGlyph size={48} mode="bounce" className="ob-welcome-mark" />
-          <span aria-hidden="true">
-            <span className="soul-wordmark">
-              soul<em>agent os</em>
-            </span>
-          </span>
+          <span aria-hidden="true"><span className="soul-wordmark">soul<em>agent os</em></span></span>
         </h1>
         <p className="ob-welcome-copy">{t('An assistant that takes work off your plate.')}</p>
         <ul className="ob-welcome-points">

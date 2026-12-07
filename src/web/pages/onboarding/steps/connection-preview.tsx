@@ -4,7 +4,8 @@ import type { RevealStep } from '../motion';
 export const connectionSequence: RevealStep[] = [{ typing: 500 }, { wait: 200 }, { wait: 200 }];
 
 export const emailCopy = {
-  introduction: t(
+  introduction:
+    t(
     'I’m here to take things off your plate. Connect your email and I’ll look through your recent messages to suggest a few tasks I can handle for you.',
   ),
   action: t('Connect via Composio'),

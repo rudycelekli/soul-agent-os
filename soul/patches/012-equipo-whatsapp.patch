@@ -1,5 +1,5 @@
 diff --git a/src/providers/chat-sdk/whatsapp.ts b/src/providers/chat-sdk/whatsapp.ts
-index aa5cf5b4edd3bb05cb190ce8789f40d50383e0e2..613d64fa647ddcc311cb091a2222734472f4d7b5 100644
+index 9bcd0c7d4cd473fcf37efd1062a983839dd546a4..a5fedc0190fcea58c0a08e366a9e8dbc15f16c25 100644
 --- a/src/providers/chat-sdk/whatsapp.ts
 +++ b/src/providers/chat-sdk/whatsapp.ts
 @@ -30,6 +30,7 @@ import { contactAttachment, locationAttachment } from './content.ts';
@@ -11,8 +11,8 @@ index aa5cf5b4edd3bb05cb190ce8789f40d50383e0e2..613d64fa647ddcc311cb091a22227344
  const silent: SocketConfig['logger'] = {
    level: 'silent',
 @@ -117,6 +118,9 @@ export function createWhatsAppLinkedTransport(options: {
+   let otherPhone = allowedNumber ?? allowedLid;
    let received = Promise.resolve();
-   let queued = 0;
    const drops = new Map<string, { at: number; suppressed: number }>();
 +  // Chats of team members who wrote in, so replies can reach them; the channel layer checks again before each delivery that they are still in the team.
 +  const teamChats = new Set<string>();
@@ -20,7 +20,7 @@ index aa5cf5b4edd3bb05cb190ce8789f40d50383e0e2..613d64fa647ddcc311cb091a22227344
    const channel: MessagingChannel = {
      id: 'whatsapp',
      status: 'setup_required',
-@@ -351,7 +355,7 @@ export function createWhatsAppLinkedTransport(options: {
+@@ -353,7 +357,7 @@ export function createWhatsAppLinkedTransport(options: {
      const at = Number(message.messageTimestamp) * 1000 || Date.now();
      if (!id) return drop('missing_id', message);
      if (sentIds.has(id)) return drop('own_echo', message);
@@ -29,12 +29,12 @@ index aa5cf5b4edd3bb05cb190ce8789f40d50383e0e2..613d64fa647ddcc311cb091a22227344
      if (closed || halted || socket !== current) return;
      if (typeof source === 'string') return drop(source, message);
      if (!('stranger' in source) && revokedLids.has(source.jid)) return drop('not_owner', message);
-@@ -360,19 +364,32 @@ export function createWhatsAppLinkedTransport(options: {
+@@ -362,19 +366,32 @@ export function createWhatsAppLinkedTransport(options: {
        const code = /^[A-Za-z0-9_-]{32}$/.exec(
          (content?.conversation ?? content?.extendedTextMessage?.text ?? '').trim(),
        )?.[0];
--      if (!code || pairings.length >= 10) return drop('not_owner', message);
--      pairings.push({
+-      if (!code || !allowPairing) return drop('not_owner', message);
+-      pairing = {
 -        channelId: 'whatsapp',
 -        accountId: channel.accountId!,
 -        senderId: source.stranger,
@@ -43,12 +43,12 @@ index aa5cf5b4edd3bb05cb190ce8789f40d50383e0e2..613d64fa647ddcc311cb091a22227344
 -        threadId: source.jid,
 -        code,
 -        sentAt: new Date(at),
--      });
+-      };
 -      inputListener?.();
 -      return;
 +      if (code) {
-+        if (pairings.length >= 10) return drop('not_owner', message);
-+        pairings.push({
++        if (!allowPairing) return drop('not_owner', message);
++        pairing = {
 +          channelId: 'whatsapp',
 +          accountId: channel.accountId!,
 +          senderId: source.stranger,
@@ -57,7 +57,7 @@ index aa5cf5b4edd3bb05cb190ce8789f40d50383e0e2..613d64fa647ddcc311cb091a22227344
 +          threadId: source.jid,
 +          code,
 +          sentAt: new Date(at),
-+        });
++        };
 +        inputListener?.();
 +        return;
 +      }
@@ -75,7 +75,7 @@ index aa5cf5b4edd3bb05cb190ce8789f40d50383e0e2..613d64fa647ddcc311cb091a22227344
      }
      if (!content)
        return drop(
-@@ -660,6 +677,14 @@ export function createWhatsAppLinkedTransport(options: {
+@@ -667,6 +684,14 @@ export function createWhatsAppLinkedTransport(options: {
      });
      await starting;
    }
@@ -90,7 +90,7 @@ index aa5cf5b4edd3bb05cb190ce8789f40d50383e0e2..613d64fa647ddcc311cb091a22227344
    async function send(
      jid: string,
      content: Parameters<Socket['sendMessage']>[1],
-@@ -702,7 +727,7 @@ export function createWhatsAppLinkedTransport(options: {
+@@ -709,7 +734,7 @@ export function createWhatsAppLinkedTransport(options: {
        input.channelId !== 'whatsapp' ||
        input.accountId !== channel.accountId ||
        !/^\d+@(s\.whatsapp\.net|lid)$/.test(input.threadId) ||

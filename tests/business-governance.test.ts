@@ -41,7 +41,7 @@ const pedro = person({
 const socia = person({
   name: 'Ana Díaz',
   role: 'owner',
-  whatsapp: '56998765432',
+  whatsapp: '+56 9 9876 5432',
   chatAccess: true,
 });
 const noAccess = person({ name: 'Luis', role: 'collaborator', whatsapp: '+56911112222' });
@@ -61,6 +61,28 @@ test('resolves a WhatsApp number whatever its format', () => {
     assert.equal(found.kind, 'member');
     assert.equal(found.kind === 'member' && found.name, 'Carmen Reyes');
   }
+});
+
+test('a WhatsApp member matches only their full number, never one that ends the same', () => {
+  const saved = person({
+    name: 'Rosa Pinto',
+    role: 'approver',
+    approves: ['payments'],
+    telegram: '@rosapinto',
+    chatAccess: true,
+  });
+  const withoutCountryCode = { ...saved, whatsapp: '12345678' };
+  for (const id of ['12345678', '5612345678', '4412345678', '+15512345678'])
+    assert.equal(resolveSender([withoutCountryCode], { channel: 'whatsapp', id }).kind, 'unknown');
+  for (const id of ['4956912345678', '956912345678', '5691234567', '56912345678@lid'])
+    assert.equal(resolveSender(team, { channel: 'whatsapp', id }).kind, 'unknown');
+});
+
+test('a WhatsApp number is saved only with its country code', () => {
+  for (const whatsapp of ['912345678', '56912345678', '+56', '+0 912345678', 'call me'])
+    assert.equal(personSchema.safeParse({ name: 'Rosa', whatsapp }).success, false, whatsapp);
+  for (const whatsapp of ['', '+56 9 1234 5678', '0056 9 1234 5678', '+1 (202) 555-0102'])
+    assert.equal(personSchema.safeParse({ name: 'Rosa', whatsapp }).success, true, whatsapp);
 });
 
 test('resolves a Telegram user by username, ignoring @ and case', () => {

@@ -166,8 +166,8 @@ export const spanish: Record<string, string> = {
     'Comparto datos básicos de uso, incluidas tus respuestas de Sobre ti y las pantallas que abres, pero nunca tus mensajes ni grabaciones de pantalla. Puedes desactivarlo en Ajustes.',
   'I work with most AI providers. Which one do you want me to use? You can change it later.':
     'Trabajo con la mayoría de los proveedores de IA. ¿Cuál quieres que use? Puedes cambiarlo después.',
-  'I’ll check the connection in the background. You can continue.':
-    'Revisaré la conexión en segundo plano. Puedes continuar.',
+  'I’ll finish checking in the background. You can continue.':
+    'Terminaré de revisar en segundo plano. Puedes continuar.',
   'I’ll use this model for every reply. You can change it any time.':
     'Usaré este modelo para cada respuesta. Puedes cambiarlo cuando quieras.',
   'I’m here to take things off your plate. Connect your email and I’ll look through your recent messages to suggest a few tasks I can handle for you.':
@@ -504,6 +504,10 @@ export const spanish: Record<string, string> = {
   'Can talk to Soul in groups': 'Puede hablar con Soul en grupos',
   'Give this person a role in Soul first.': 'Primero dale un rol en Soul.',
   'Add their WhatsApp or Telegram first.': 'Primero añade su WhatsApp o Telegram.',
+  'Write it with the country code, such as +56 9 1234 5678.':
+    'Escríbelo con el código de país, por ejemplo +56 9 1234 5678.',
+  'Soul won’t recognize this WhatsApp number until it has the country code.':
+    'Soul no reconocerá este número de WhatsApp hasta que tenga el código de país.',
   'Takes effect once team mode is on. Until then, Soul only answers you.':
     'Se activa con el modo equipo. Mientras tanto, Soul solo te responde a ti.',
   'Separate them with commas, such as kitchen, morning shift.':
@@ -517,4 +521,24 @@ export const spanish: Record<string, string> = {
   'Soul uses these details to answer customers, quote and post on your behalf.':
     'Soul usa estos datos para responder a tus clientes, cotizar y publicar por ti.',
   'Edit {name}': 'Editar a {name}',
+  Artifacts: 'Archivos',
+  Docs: 'Documentos',
+  Slides: 'Presentaciones',
+  Data: 'Datos',
+  Images: 'Imágenes',
+  Files: 'Otros',
+  Search: 'Buscar',
+  'Search by title': 'Buscar por título',
+  Sort: 'Ordenar',
+  'Newest first': 'Más recientes primero',
+  'Oldest first': 'Más antiguos primero',
+  'Title, A to Z': 'Título, de la A a la Z',
+  'Show one type': 'Mostrar un tipo',
+  'Loading artifacts': 'Cargando archivos',
+  'Version {version}': 'Versión {version}',
+  'Nothing matches “{search}”.': 'Nada coincide con “{search}”.',
+  'Nothing in {type} yet.': 'Aún no hay nada en {type}.',
+  'No artifacts yet': 'Aún no hay archivos',
+  'Every file Soul shares is kept here, with every version: pages, documents, presentations, spreadsheets and images.':
+    'Aquí se guarda cada archivo que comparte Soul, con todas sus versiones: páginas, documentos, presentaciones, hojas de cálculo e imágenes.',
 };

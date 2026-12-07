@@ -297,8 +297,7 @@ export function PersonalConnection({
                       disabled={Boolean(recovering || pending || !connection.connectionId)}
                       onClick={() => void retryDisconnection(connection)}
                     >
-                      {recovering === connection.connectionId
-                        ? t('Checking…')
+                      {recovering === connection.connectionId ? t('Checking…')
                         : t('Retry disconnection')}
                     </Button>
                   </div>

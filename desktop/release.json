@@ -1,10 +1,10 @@
 {
-  "version": "0.10.7",
-  "previousTag": "nod-v0.10.6",
-  "source": "7539e1834292a3eed78fd952db2e0104aadc30f2",
-  "highlights": "## 💬 Chat apps that keep working\n\n- **WhatsApp:** Some accounts now ask you to confirm the new linked device on your phone and scan again. Nod handles that step.\n- **WhatsApp links last:** A working link is no longer removed when WhatsApp can't be reached for a few minutes.\n- **Messages follow you:** Schedule results and reminders go to a chat app as soon as you pair it.\n- **Telegram:** Approval buttons disappear once you answer them.\n\n## 😴 Schedules and sleeping computers\n\nA computer that wakes for a moment no longer starts a due run and then drops it. Nod waits until the computer has stayed awake. If a run still stops partway, you see why and can select **Run now**.\n\nNod also reminds you once that schedules need this computer awake, and offers to turn on **Open at login** and **Keep this computer awake when plugged in**.\n\n## Also in this release\n\n- **Bifrost:** Connect a Bifrost gateway in **Settings → Models**.",
+  "version": "0.10.9",
+  "previousTag": "nod-v0.10.8",
+  "source": "116133938f00d54f1c31665d6cf0918078749297",
+  "highlights": "## 🗂️ Everything Nod makes, in one place\n\nThe new **Artifacts** screen keeps every page, document, slide deck, spreadsheet and image Nod shares with you. Search, sort and filter by type. When Nod shares an updated file, it saves a new version. Download pages as PDF and spreadsheets as CSV or Excel.\n\nNod also makes better-designed pages, such as specs, runbooks, weekly updates and meeting notes, with light and dark themes.\n\n## Also in this release\n\n- **Memory:** Nod remembers facts and preferences you mention without being asked, and saves what it learns from multi-step work.\n- **Scheduled page:** Your schedules show first. Finished tasks stay collapsed below them.\n- **Sign-in:** \"Continue with Google\" and other sign-in popups now work in the browser handoff.\n- **Language:** A running task replies in the language of your latest message.\n- **Notification rules:** Nod tells you about new changes your rule asks for, instead of saving them silently.",
   "video": {
-    "url": "https://github.com/user-attachments/assets/669e0034-27af-40c1-a27f-4b32c8fee6be",
-    "releaseSha256": "defeb7fbb90b201b1644c4c1fdb8bea673c579b787e61e270a2582ca4cdbbcc7"
+    "url": "https://github.com/user-attachments/assets/208d0f39-36b8-4d7f-af4a-c5e6d8247a2b",
+    "releaseSha256": "71bc4cb2d11863a2e9416d31cb7816d729b7657de813422f785afd6c37a07734"
   }
 }

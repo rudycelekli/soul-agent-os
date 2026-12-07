@@ -41,6 +41,16 @@ export const peopleMax = 500;
 
 const text = (max: number) => z.string().trim().max(max).default('');
 
+// Digits of a number written with + or 00 and its country code; undefined without the country code.
+export function internationalNumber(value: string) {
+  const written = value.trim();
+  if (!/^(\+|00)[\d\s().-]+$/.test(written)) return undefined;
+  const digits = written.replace(/\D/g, '').replace(/^00/, '');
+  return /^[1-9]\d{7,14}$/.test(digits) ? digits : undefined;
+}
+
+export const whatsappNumberHint = 'Write it with the country code, such as +56 9 1234 5678.';
+
 export const personSchema = z
   .strictObject({
     kind: z.enum(personKinds).default('member'),
@@ -49,7 +59,14 @@ export const personSchema = z
     role: z.enum(personRoles).default('none'),
     approves: z.array(z.enum(approvalCategories)).max(approvalCategories.length).default([]),
     phone: text(40),
-    whatsapp: text(40),
+    whatsapp: z
+      .string()
+      .trim()
+      .max(40)
+      .refine((value) => !value || internationalNumber(value) !== undefined, {
+        message: `The WhatsApp number needs its country code. ${whatsappNumberHint}`,
+      })
+      .default(''),
     telegram: text(64),
     email: z.union([z.literal(''), z.email().max(200)]).default(''),
     chatAccess: z.boolean().default(false),

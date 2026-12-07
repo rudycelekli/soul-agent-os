@@ -145,6 +145,39 @@ databaseTest('gallery order and albums persist and refuse a stale order', async 
   await assert.rejects(profile.reorderPhotos([first.id, first.id]), status(409));
 });
 
+databaseTest(
+  'a profile saved before fields were added or removed reads and saves',
+  async ({ pool, open }) => {
+    const profile = await open('owner-a');
+    const revision = randomUUID();
+    await pool.query(
+      'INSERT INTO business_profiles (owner_id, profile, sources, revision) VALUES ($1, $2, $3, $4)',
+      [
+        'owner-a',
+        JSON.stringify({ identity: { name: 'Hotel Andes', fax: '22222222' }, retired: { x: 'y' } }),
+        JSON.stringify({
+          'identity.name': { by: 'owner', at: '2026-01-01T00:00:00.000Z' },
+          'identity.fax': { by: 'owner', at: '2026-01-01T00:00:00.000Z' },
+        }),
+        revision,
+      ],
+    );
+    const before = await profile.read();
+    assert.equal(before.profile.identity.name, 'Hotel Andes');
+    assert.equal(before.profile.contact.phone, null);
+    assert.deepEqual(Object.keys(before.sources), ['identity.name']);
+    await profile.save({ 'contact.phone': '+56 9 1234 5678' }, 'owner', {
+      expectedRevision: revision,
+    });
+    const { rows } = await pool.query('SELECT profile, sources FROM business_profiles');
+    assert.equal(rows[0].profile.identity.name, 'Hotel Andes');
+    assert.equal(rows[0].profile.contact.phone, '+56 9 1234 5678');
+    assert.equal('fax' in rows[0].profile.identity, false);
+    assert.equal('retired' in rows[0].profile, false);
+    assert.deepEqual(Object.keys(rows[0].sources).sort(), ['contact.phone', 'identity.name']);
+  },
+);
+
 databaseTest('owner save records the owner as the source', async ({ open }) => {
   const profile = await open('owner-a');
   await profile.save({ 'location.city': 'Puerto Varas' }, 'owner', { expectedRevision: null });

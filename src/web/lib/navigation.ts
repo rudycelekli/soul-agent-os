@@ -1,9 +1,18 @@
 import { t } from './i18n';
-import { Blocks, CalendarClock, Gauge, MessageCircle, Send, Vault } from '../components/icons';
+import {
+  Blocks,
+  CalendarClock,
+  FileText,
+  Gauge,
+  MessageCircle,
+  Send,
+  Vault,
+} from '../components/icons';
 import { Building2 } from 'lucide-react';
 
 export const sidebarItems = [
   { path: '/', label: 'Chat', key: '1', icon: MessageCircle },
+  { path: '/artifacts', label: 'Artifacts', key: '7', icon: FileText },
   { path: '/business', label: 'Business', key: '2', icon: Building2 },
   { path: '/tasks', label: t('Scheduled'), key: '3', icon: CalendarClock },
   { path: '/apps', label: 'Apps', key: '4', icon: Blocks },

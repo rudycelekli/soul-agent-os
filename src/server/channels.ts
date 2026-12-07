@@ -157,9 +157,12 @@ interface ChannelOptions {
   activity?: () => Promise<LiveWork[]>;
   commandReply?: (
     command: 'memory' | 'usage',
-    client: PoolClient,
-    threadId: string | null,
-  ) => Promise<{ text: string; attachments: Artifact[]; presentation?: ChannelPresentation }>;
+  ) => Promise<
+    (
+      client: PoolClient,
+      threadId: string | null,
+    ) => Promise<{ text: string; attachments: Artifact[]; presentation?: ChannelPresentation }>
+  >;
   taskCommand?: (
     client: PoolClient,
     command: 'tasks' | 'status' | 'stop' | 'clear',
@@ -380,6 +383,7 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
   ALTER TABLE channel_outbox ADD COLUMN IF NOT EXISTS live_status text;
   CREATE INDEX IF NOT EXISTS channel_inbox_pending ON channel_inbox(state,created_at);
   CREATE INDEX IF NOT EXISTS channel_outbox_pending ON channel_outbox(state,created_at);
+  CREATE INDEX IF NOT EXISTS channel_outbox_source ON channel_outbox(source_id);
   CREATE INDEX IF NOT EXISTS channel_inbox_turn ON channel_inbox(turn_id);
   CREATE INDEX IF NOT EXISTS channel_inbox_channel ON channel_inbox(owner_id,channel,state,received_at DESC)`);
   await pool.query(
@@ -1079,13 +1083,24 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       const command = replyCommand.exec(text.trim())?.[1]?.toLowerCase();
       if (command && commandReply && !hasMedia && member.kind !== 'member') {
         const name = command === 'usage' ? 'usage' : 'memory';
-        await transaction(
-          (client) =>
-            replyWithoutTurn(client, { ...identity, sourceId, threadId, sentAt, text }, (thread) =>
-              commandReply(name, client, thread),
-            ),
-          pool,
+        if (closed || replacing || receiveSignal.aborted || !permitted(identity))
+          throw new Error('Channel configuration changed.');
+        const existing = await pool.query(
+          'SELECT 1 FROM channel_inbox WHERE source_id=$1 AND owner_id=$2',
+          [sourceId, ownerId],
         );
+        if (!existing.rowCount) {
+          const compose = await commandReply(name);
+          await transaction(
+            (client) =>
+              replyWithoutTurn(
+                client,
+                { ...identity, sourceId, threadId, sentAt, text },
+                (thread) => compose(client, thread),
+              ),
+            pool,
+          );
+        }
         options.refresh?.();
         void drain();
         return;

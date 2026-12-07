@@ -2,6 +2,7 @@ import { t } from '../lib/i18n';
 import { type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LayoutGrid, Moon, Settings, Sun } from './icons';
 import { BrandMark } from './brand';
+import { SidebarTeamBots, TeamBotsCard } from './team-bots-card';
 import { Tooltip } from './tooltip';
 import { LanguageToggle } from './language-toggle';
 import { desktopSettingsAvailable } from '../lib/desktop';
@@ -16,6 +17,7 @@ import {
 
 export function Sidebar({
   path,
+  collapsed = false,
   unreadCount = 0,
   unreadPending = false,
   presence,
@@ -25,6 +27,7 @@ export function Sidebar({
   actionsRef,
 }: {
   path: string;
+  collapsed?: boolean;
   unreadCount?: number;
   unreadPending?: boolean;
   presence?: 'working' | 'waiting';
@@ -48,11 +51,7 @@ export function Sidebar({
   const chatLabel = [
     'Chat',
     unreadCount || unreadPending ? unreadLabel : null,
-    presence === 'waiting'
-      ? t('waiting for you')
-      : presence === 'working'
-        ? t('Soul is working')
-        : null,
+    presence === 'waiting' ? t('waiting for you') : presence === 'working' ? t('Soul is working') : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -220,9 +219,7 @@ export function Sidebar({
           }}
         >
           <BrandMark />
-          <span className="soul-wordmark">
-            soul<em>agent os</em>
-          </span>
+          <span className="soul-wordmark">soul<em>agent os</em></span>
         </a>
       </div>
       <nav className="main-nav" aria-label={t('Main navigation')} id="sidebar-navigation">
@@ -368,20 +365,32 @@ export function Sidebar({
               })}
             </nav>
             {account && (
-              <div className="mobile-sheet-actions">
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMobileMenu();
-                    queueMicrotask(() =>
-                      account.onSettings('General', mobileTrigger.current ?? undefined),
-                    );
-                  }}
-                >
-                  <Settings size={20} aria-hidden="true" />
-                  <span>{t('Settings')}</span>
-                </button>
-              </div>
+              <>
+                {!account.teamBotsDismissed && (
+                  <div className="mobile-sheet-team-bots">
+                    <TeamBotsCard
+                      notified={account.teamBotsNotified}
+                      location="mobile_menu"
+                      onNotify={account.onTeamBotsNotify}
+                      onDismiss={account.onTeamBotsDismiss}
+                    />
+                  </div>
+                )}
+                <div className="mobile-sheet-actions">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMobileMenu();
+                      queueMicrotask(() =>
+                        account.onSettings('General', mobileTrigger.current ?? undefined),
+                      );
+                    }}
+                  >
+                    <Settings size={20} aria-hidden="true" />
+                    <span>{t('Settings')}</span>
+                  </button>
+                </div>
+              </>
             )}
           </div>
         </dialog>
@@ -397,31 +406,38 @@ export function Sidebar({
               onClick={toggleTheme}
             >
               <ThemeIcon size={20} aria-hidden="true" />
-              <span className="nav-label">
-                {theme === 'dark' ? t('Light theme') : t('Dark theme')}
-              </span>
+              <span className="nav-label">{theme === 'dark' ? t('Light theme') : t('Dark theme')}</span>
             </button>
           </Tooltip>
         )}
         {account && (
-          <Tooltip
-            content={t('Settings')}
-            shortcut={desktop ? shortcutLabel(',', mac) : undefined}
-            side="right"
-            forceOpen={hints}
-          >
-            <button
-              type="button"
-              className={`nav-link ${path.startsWith('/settings') ? 'nav-link-active' : ''}`}
-              aria-label={t('Settings')}
-              aria-current={path.startsWith('/settings') ? 'page' : undefined}
-              aria-keyshortcuts={desktop ? `${mac ? 'Meta' : 'Control'}+,` : undefined}
-              onClick={(event) => account.onSettings('General', event.currentTarget)}
+          <>
+            <SidebarTeamBots
+              collapsed={collapsed}
+              notified={account.teamBotsNotified}
+              dismissed={account.teamBotsDismissed}
+              onNotify={account.onTeamBotsNotify}
+              onDismiss={account.onTeamBotsDismiss}
+            />
+            <Tooltip
+              content={t('Settings')}
+              shortcut={desktop ? shortcutLabel(',', mac) : undefined}
+              side="right"
+              forceOpen={hints}
             >
-              <Settings size={20} solid={path.startsWith('/settings')} aria-hidden="true" />
-              <span className="nav-label">{t('Settings')}</span>
-            </button>
-          </Tooltip>
+              <button
+                type="button"
+                className={`nav-link ${path.startsWith('/settings') ? 'nav-link-active' : ''}`}
+                aria-label={t('Settings')}
+                aria-current={path.startsWith('/settings') ? 'page' : undefined}
+                aria-keyshortcuts={desktop ? `${mac ? 'Meta' : 'Control'}+,` : undefined}
+                onClick={(event) => account.onSettings('General', event.currentTarget)}
+              >
+                <Settings size={20} solid={path.startsWith('/settings')} aria-hidden="true" />
+                <span className="nav-label">{t('Settings')}</span>
+              </button>
+            </Tooltip>
+          </>
         )}
       </div>
     </aside>

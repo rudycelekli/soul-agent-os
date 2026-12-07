@@ -286,4 +286,70 @@ h1:not(.message-body h1),
   .ob-glyph:has(> .ob-glyph-orbit[data-phase='spin']) {
     animation: none;
   }
+  :root .artifacts-card:hover,
+  :root .artifacts-card:focus-within {
+    transform: none;
+  }
+}
+
+/* Artifacts (Nod 0.10.8): same glass material and radius as the rest of Soul. */
+:root .artifacts-type {
+  --tile: var(--card);
+  --tile-ink: var(--ink-2);
+}
+:root .artifacts-type[data-type='docs'],
+:root .artifacts-card-glyph[data-type='docs'] {
+  --tile-ink: var(--sky-a);
+}
+:root[data-theme='dark'] .artifacts-type[data-type='docs'],
+:root[data-theme='dark'] .artifacts-card-glyph[data-type='docs'] {
+  --tile-ink: #9cc2f0;
+}
+:root .artifacts-type[data-type='images'],
+:root .artifacts-card-glyph[data-type='images'] {
+  --tile-ink: var(--ink);
+}
+:root .artifacts-type[data-type] {
+  --tile: var(--card);
+}
+:root .artifacts-type-tile {
+  border-radius: 21px;
+  box-shadow: var(--lift);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+:root .artifacts-type[aria-pressed='true'] .artifacts-type-tile {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+:root .artifacts-card {
+  border-color: transparent;
+  border-radius: 21px;
+  background: var(--card);
+  box-shadow: var(--soul-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s;
+}
+:root .artifacts-card:hover,
+:root .artifacts-card:focus-within {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px var(--ink-3),
+    var(--soul-shadow);
+  transform: translateY(-1px);
+}
+:root .artifacts-card-image,
+:root .artifacts-card-blank {
+  border-bottom-color: var(--hair);
+  background: var(--card-2);
+}
+
+/* Nod's "More assistants" teaser points to Nod's roadmap; Soul has its own Team tab. */
+.team-bots-card,
+.team-bots-expanded,
+.team-bots-rail {
+  display: none !important;
 }

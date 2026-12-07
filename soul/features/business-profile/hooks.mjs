@@ -79,19 +79,6 @@ export function applyBusinessProfileHooks(edit) {
     writeWorkspaceFile: (turn, path, bytes) => workspace.writeArtifact(turn.threadId, path, bytes),
   });
 `;
-  /* Upstream moved the turn-manage dispatch into turn-manage.ts (#1755), so the business actions are routed by wrapping createTurnManage in composition.ts. */
-  const manageWrapperLine = '      manage: ((manage: ReturnType<typeof createTurnManage>) =>';
-  const manageWrapper = `${manageWrapperLine}
-        async (...call: Parameters<ReturnType<typeof createTurnManage>>) => {
-          const [turn, action, args, input] = call;
-          const { admit, signal, ...provenance } = input;
-          if (action.startsWith('business_profile_'))
-            return businessAgent.request(action, args, { turn, provenance, signal, admit });
-          if (action.startsWith('business_dashboard_'))
-            return businessDashboardAgent.request(action, args, { turn, provenance, signal, admit });
-          return manage(...call);
-        })(createTurnManage({
-`;
   const agentExecute =
     '                      ? businessDashboardAgent.execute(action, args, client)\n';
   const agentExecuteCall = `            : action === 'NOD_limits_update' || action.startsWith('NOD_business_')
@@ -110,6 +97,21 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
     trust: () => trust,
     approvals: () => approvals,
   });
+`;
+  // Nod moved manage actions to turn-manage.ts. Business actions are routed here first.
+  const agentRequestMarker =
+    'return businessAgent.request(action, args, { turn, provenance, signal, admit });';
+  const manageWrapper = `      manage: ((
+        manage: ReturnType<typeof createTurnManage>,
+      ): ReturnType<typeof createTurnManage> =>
+        async (turn, action, args, input) => {
+          const { admit, signal, ...provenance } = input;
+          if (action.startsWith('business_profile_'))
+            ${agentRequestMarker}
+          if (action.startsWith('business_dashboard_'))
+            return businessDashboardAgent.request(action, args, { turn, provenance, signal, admit });
+          return manage(turn, action, args, input);
+        })(createTurnManage({
 `;
   const dashboardImportLine = "import { createBusinessDashboard } from './business-dashboard.ts';";
   const dashboardLine = '  const businessDashboard = createBusinessDashboard({';
@@ -308,14 +310,9 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
       dashboardAgentLine,
     ],
     [
-      '        activityLog,\n      }),\n      requestPayment:',
-      '        activityLog,\n      })),\n      requestPayment:',
-      "if (action.startsWith('business_profile_'))",
-    ],
-    [
-      '      manage: createTurnManage({\n',
-      manageWrapper,
-      "if (action.startsWith('business_profile_'))",
+      /      manage: createTurnManage\(\{\n([\s\S]*?)\n      \}\),\n/,
+      `${manageWrapper}$1\n      })),\n`,
+      agentRequestMarker,
     ],
     [
       "            : action === 'NOD_limits_update'\n              ? withTurnLock(turnLock, (client) => ledger.setLimits(args, 'agent', client))\n",
@@ -391,13 +388,14 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
       businessItem,
     ],
   ]);
-  const appImport = "import { Business } from './pages/business-hub';";
+  const appImport =
+    "const Business = lazy(() => import('./pages/business-hub').then((m) => ({ default: m.Business })));";
   const appRoute = "{path === '/business' && <Business onAsk={askInChat} />}";
   edit('src/web/app.tsx', [
     [
-      "import { Chat } from './pages/chat';\n",
-      `import { Chat } from './pages/chat';\n${appImport}\n`,
-      appImport,
+      "const Apps = lazy(() => import('./pages/apps').then((m) => ({ default: m.Apps })));\n",
+      `const Apps = lazy(() => import('./pages/apps').then((m) => ({ default: m.Apps })));\n${appImport}\n`,
+      "'./pages/business-hub'",
     ],
     [
       "            {path === '/apps' && (\n",
