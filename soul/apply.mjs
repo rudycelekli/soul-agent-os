@@ -271,6 +271,11 @@ for (const path of [
 ])
   edit(path, [['</style>', `${standaloneCss}\n</style>`, '/* soul-standalone */']]);
 
+/* Soul rehace main desde Nod cada día, así que las actualizaciones de Dependabot se pierden. */
+if (existsSync(join(root, '.github/dependabot.yml'))) {
+  rmSync(join(root, '.github/dependabot.yml'));
+  changed.add('.github/dependabot.yml');
+}
 for (const name of readdirSync(join(root, '.github/workflows'))) {
   if (name.startsWith('soul-')) continue;
   rmSync(join(root, '.github/workflows', name));
@@ -290,7 +295,9 @@ const patches = applyPatches(root);
 for (const name of patches.applied) changed.add(`soul/patches/${name}`);
 for (const { name, detail } of patches.failed) misses.push(`soul/patches/${name}: ${detail}`);
 if (patches.merged.length) {
-  console.warn('Parches: entraron con una fusión de 3 vías. Regenéralos con soul/make-patch.sh antes de la próxima sincronización:');
+  console.warn(
+    'Parches: entraron con una fusión de 3 vías. Regenéralos con soul/make-patch.sh antes de la próxima sincronización:',
+  );
   for (const name of patches.merged) console.warn(`  - soul/patches/${name}`);
 }
 
