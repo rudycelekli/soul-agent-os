@@ -6,13 +6,13 @@ import { join, relative, resolve } from 'node:path';
 // Applies every soul/patches/*.patch to the code base, in name order.
 // A patch that is already applied is skipped, so running this twice changes nothing.
 // When upstream moved the lines a patch changes, it tries a 3-way merge.
-// The merge runs on a scratch index, so files the branding already changed don't block it.
 // If that leaves conflicts, it reports the patch and leaves the markers to resolve.
 export function applyPatches(root, dir = join(root, 'soul', 'patches')) {
   const applied = [];
+  const merged = [];
   const skipped = [];
   const failed = [];
-  if (!existsSync(dir)) return { applied, skipped, failed };
+  if (!existsSync(dir)) return { applied, merged, skipped, failed };
   const git = (args, env) =>
     execFileSync('git', args, {
       cwd: root,
@@ -48,6 +48,7 @@ export function applyPatches(root, dir = join(root, 'soul', 'patches')) {
         git(['add', '--', ...paths], env);
         git(['apply', '--3way', patch], env);
         applied.push(name);
+        merged.push(name);
       } catch (error) {
         failed.push({ name, detail: String(error.stderr || error.message).trim() });
       } finally {
@@ -55,5 +56,5 @@ export function applyPatches(root, dir = join(root, 'soul', 'patches')) {
       }
     }
   }
-  return { applied, skipped, failed };
+  return { applied, merged, skipped, failed };
 }

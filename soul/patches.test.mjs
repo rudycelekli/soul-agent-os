@@ -70,11 +70,12 @@ test('merges a patch whose context upstream moved, even after the branding chang
   writeFileSync(join(r.root, 'src/app.ts'), base.replace('four', 'FOUR').replace('eight', 'EIGHT'));
   const result = applyPatches(r.root);
   assert.deepEqual(result.failed, []);
+  assert.deepEqual(result.merged, ['010-change.patch']);
   assert.match(r.file('src/app.ts'), /TWO[\s\S]*FOUR[\s\S]*EIGHT/);
   assert.equal(r.git('diff', '--cached', '--name-only'), '');
 });
 
 test('does nothing without a patches folder', () => {
   const r = repo(base);
-  assert.deepEqual(applyPatches(r.root), { applied: [], skipped: [], failed: [] });
+  assert.deepEqual(applyPatches(r.root), { applied: [], merged: [], skipped: [], failed: [] });
 });
