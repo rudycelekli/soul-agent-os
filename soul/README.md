@@ -76,6 +76,17 @@ Abre la dirección que muestra la terminal.
 
 **¿Funciona con el computador cerrado?** En el Mac trabaja mientras la app está abierta o en la barra de menú. Para que trabaje siempre, instálalo en un servidor.
 
+## Conectar otros agentes (MCP, prueba)
+
+El Business hub también es un servidor MCP de solo lectura, para que otros agentes (Claude Code, Claude Desktop, Cursor) trabajen con el perfil, el equipo, los contactos, las fotos y las reglas del negocio. Por ahora funciona en la instalación en servidor y usa la clave `NOD_AUTH_TOKEN` de `.env`:
+
+```bash
+claude mcp add --transport http soul-business https://tu-servidor/api/business-mcp \
+  --header "Authorization: Bearer $NOD_AUTH_TOKEN"
+```
+
+Nunca entrega teléfonos, correos ni notas de las personas, y no cambia nada: los cambios se piden en Soul y necesitan aprobación. Cada consulta queda registrada en `/api/business-mcp/audit`.
+
 ## Cómo está armado
 
 Todo lo propio de Soul vive en la carpeta [`soul/`](soul). El resto del repositorio es el código base, que se actualiza solo.

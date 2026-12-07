@@ -181,6 +181,8 @@ import { runtimeAccount } from './account-profile.ts';
 import { createAccountSession } from './account.ts';
 import { connectedGmail } from '../shared/onboarding.ts';
 import { createPostgresObjectStore } from './object-storage.ts';
+import { createBusinessMcp } from './business-mcp.ts';
+import { serveBusinessMcp } from '../providers/business-mcp.ts';
 import { createBusinessPeople } from './business-people.ts';
 import { createBusinessDashboardAgent } from './business-dashboard-agent.ts';
 import { createBusinessDashboard } from './business-dashboard.ts';
@@ -998,6 +1000,14 @@ async function initializeApplication(
   await businessProfile.initialize();
   const businessPeople = createBusinessPeople({ pool, ownerId });
   await businessPeople.initialize();
+  const businessMcp = createBusinessMcp({
+    pool,
+    ownerId,
+    profile: businessProfile,
+    people: businessPeople,
+    serve: serveBusinessMcp,
+  });
+  await businessMcp.initialize();
   const businessAgent = createBusinessAgent({
     profile: businessProfile,
     people: businessPeople,
@@ -3026,6 +3036,7 @@ async function initializeApplication(
   sleepNotice?.registerRoutes(app);
   onboardingSuggestions.registerRoutes(app);
   onboardingProfile.registerRoutes(app);
+  businessMcp.registerRoutes(app);
   businessPeople.registerRoutes(app);
   businessDashboard.registerRoutes(app);
   businessProfile.registerRoutes(app);

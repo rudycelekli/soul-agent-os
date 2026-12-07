@@ -173,6 +173,19 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
   const peopleImportLine = "import { createBusinessPeople } from './business-people.ts';";
   const peopleLine = '  const businessPeople = createBusinessPeople({ pool, ownerId });';
   const peopleRoutesLine = '  businessPeople.registerRoutes(app);';
+  const mcpImportLine = "import { createBusinessMcp } from './business-mcp.ts';";
+  const mcpProviderImportLine = "import { serveBusinessMcp } from '../providers/business-mcp.ts';";
+  const mcpLine = '  const businessMcp = createBusinessMcp({';
+  const mcpCreate = `${mcpLine}
+    pool,
+    ownerId,
+    profile: businessProfile,
+    people: businessPeople,
+    serve: serveBusinessMcp,
+  });
+  await businessMcp.initialize();
+`;
+  const mcpRoutesLine = '  businessMcp.registerRoutes(app);';
   const agentValidate = `      if (action.startsWith('NOD_business_profile_')) businessAgent.validate(action, args);
       else if (action.startsWith('NOD_business_dashboard_'))
         businessDashboardAgent.validate(action, args);
@@ -338,6 +351,21 @@ ${agentExecute}                      : businessAgent.execute(action, args, prove
       '  onboardingProfile.registerRoutes(app);\n',
       `  onboardingProfile.registerRoutes(app);\n${peopleRoutesLine}\n`,
       peopleRoutesLine,
+    ],
+    [
+      "import { createPostgresObjectStore } from './object-storage.ts';\n",
+      `import { createPostgresObjectStore } from './object-storage.ts';\n${mcpImportLine}\n${mcpProviderImportLine}\n`,
+      mcpImportLine,
+    ],
+    [
+      '  await businessPeople.initialize();\n',
+      `  await businessPeople.initialize();\n${mcpCreate}`,
+      mcpLine,
+    ],
+    [
+      '  onboardingProfile.registerRoutes(app);\n',
+      `  onboardingProfile.registerRoutes(app);\n${mcpRoutesLine}\n`,
+      mcpRoutesLine,
     ],
   ]);
   const settingsActions =

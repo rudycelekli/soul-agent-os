@@ -119,6 +119,10 @@ const features = [
   { from: 'features/business-profile/team.tsx', to: 'src/web/pages/business-team.tsx' },
   { from: 'features/business-profile/team.css', to: 'src/web/pages/business-team.css' },
   { from: 'features/business-profile/agent.ts', to: 'src/server/business-profile-agent.ts' },
+  { from: 'features/business-profile/mcp-port.ts', to: 'src/ports/business-mcp.ts' },
+  { from: 'features/business-profile/mcp-provider.ts', to: 'src/providers/business-mcp.ts' },
+  { from: 'features/business-profile/mcp-server.ts', to: 'src/server/business-mcp.ts' },
+  { from: 'features/business-profile/mcp-server.test.ts', to: 'tests/business-mcp.test.ts' },
   {
     from: 'features/business-profile/dashboard-agent.ts',
     to: 'src/server/business-dashboard-agent.ts',
@@ -290,7 +294,9 @@ const patches = applyPatches(root);
 for (const name of patches.applied) changed.add(`soul/patches/${name}`);
 for (const { name, detail } of patches.failed) misses.push(`soul/patches/${name}: ${detail}`);
 if (patches.merged.length) {
-  console.warn('Parches: entraron con una fusión de 3 vías. Regenéralos con soul/make-patch.sh antes de la próxima sincronización:');
+  console.warn(
+    'Parches: entraron con una fusión de 3 vías. Regenéralos con soul/make-patch.sh antes de la próxima sincronización:',
+  );
   for (const name of patches.merged) console.warn(`  - soul/patches/${name}`);
 }
 
