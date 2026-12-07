@@ -1300,7 +1300,7 @@ test(
                 async attachmentFailure(names) {
                   notices++;
                   assert.deepEqual(names, [{ name: file.name }]);
-                  return `The file ${file.name} is available in Nod.`;
+                  return `The file ${file.name} is available in Soul.`;
                 },
               });
               const delivered = sent.slice(before);
@@ -1310,7 +1310,7 @@ test(
               const fallback = delivered[0].content.text as string;
               for (const line of answer.replaceAll('**', '').split('\n'))
                 assert.ok(fallback.includes(line));
-              assert.equal(delivered[1].content.text, `The file ${file.name} is available in Nod.`);
+              assert.equal(delivered[1].content.text, `The file ${file.name} is available in Soul.`);
               assert.ok(delivered.every((message) => !message.content.image));
               assert.deepEqual(
                 result.ids,
@@ -1339,7 +1339,7 @@ test(
               ],
               async attachmentFailure(names) {
                 assert.deepEqual(names, [{ name: 'missing.png' }]);
-                return 'The missing.png file is available in Nod.';
+                return 'The missing.png file is available in Soul.';
               },
             });
             assert.equal(sent.length, beforeMixed + 3);
@@ -1347,7 +1347,7 @@ test(
             assert.deepEqual(sent[beforeMixed + 1].content.image, Buffer.from('available image'));
             assert.equal(
               sent[beforeMixed + 2].content.text,
-              'The missing.png file is available in Nod.',
+              'The missing.png file is available in Soul.',
             );
             assert.deepEqual(
               mixed.ids,
@@ -1365,7 +1365,7 @@ test(
                 attachments: [attachment('uncertain.png', 'image/png', 'uncertain image')],
                 async attachmentFailure() {
                   uncertainImageNotices++;
-                  return 'The image is available in Nod.';
+                  return 'The image is available in Soul.';
                 },
               }),
               /may have accepted/,
@@ -1740,7 +1740,7 @@ test('WhatsApp keeps a linked device through outages and stops after repeated 40
   }
   const refused = await restarted.transport.pairing!();
   assert.equal(refused.state, 'failed');
-  assert.match(refused.error ?? '', /\(405\)\. Update Nod/);
+  assert.match(refused.error ?? '', /\(405\)\. Update Soul/);
   assert.match(saved.get('creds') ?? '', /12025550102/);
 });
 
@@ -2443,7 +2443,7 @@ test('Telegram refusing a file still delivers the reply and passes on its reason
           attachments: [attachment],
           async attachmentFailure(names) {
             notices.push(names);
-            return `The file ${names[0].name} is in Nod.`;
+            return `The file ${names[0].name} is in Soul.`;
           },
         });
         if (status === 400) {
@@ -2454,7 +2454,7 @@ test('Telegram refusing a file still delivers the reply and passes on its reason
             method,
           );
           assert.ok(
-            messages.some((call) => call.text?.includes('is in Nod')),
+            messages.some((call) => call.text?.includes('is in Soul')),
             method,
           );
           assert.deepEqual(
@@ -2467,7 +2467,7 @@ test('Telegram refusing a file still delivers the reply and passes on its reason
           await assert.rejects(post, /delivery was not confirmed/, method);
           assert.deepEqual(notices, [], method);
           assert.ok(
-            sent.every((call) => call.method !== 'sendMessage' || !call.text?.includes('in Nod')),
+            sent.every((call) => call.method !== 'sendMessage' || !call.text?.includes('in Soul')),
             method,
           );
         }
@@ -2486,7 +2486,7 @@ test('Telegram refusing a file still delivers the reply and passes on its reason
         threadId: 'telegram:123456',
         text: 'Here is the answer.',
         attachments: [cases[0][1]],
-        attachmentFailure: async () => 'The file is in Nod.',
+        attachmentFailure: async () => 'The file is in Soul.',
       }),
       /delivery was not confirmed/,
     );
@@ -2552,11 +2552,11 @@ test('WhatsApp Cloud API never posts an empty text body before a file or a faile
     ...target,
     text: '',
     attachments: [recording],
-    attachmentFailure: async () => 'The file is in Nod.',
+    attachmentFailure: async () => 'The file is in Soul.',
   });
   assert.deepEqual(
     bodies.map((body) => body.text?.body),
-    ['The file is in Nod.'],
+    ['The file is in Soul.'],
   );
 });
 
@@ -4794,7 +4794,7 @@ test(
         modelConfigured: () => true,
         present: async (thread) => {
           assert.equal(thread, threadId);
-          return 'Abre o pagamento na Nod.';
+          return 'Abre o pagamento na Soul.';
         },
         intervalMs: 600000,
         subscribe: () => () => {},
@@ -4919,11 +4919,11 @@ test('channel presentation keeps punctuated local addresses out of delivery word
         assert.equal(input.kind, 'delivery');
         if (input.kind === 'delivery') assert.equal(input.secureAction, true);
         assert.doesNotMatch(JSON.stringify(input), /localhost|127\.0\.0\.1|\[::1\]|5678/);
-        return 'Open Nod to read this instruction.';
+        return 'Open Soul to read this instruction.';
       },
     });
     assert.equal(calls, 1);
-    assert.equal(delivered, 'Open Nod to read this instruction.');
+    assert.equal(delivered, 'Open Soul to read this instruction.');
   }
   const publicText = 'Read https://records.example.test:443.';
   assert.equal(await channelReply(publicText, { threadId: 'owned-thread' }), publicText);
@@ -4954,7 +4954,7 @@ test('channel presentation isolates private links from the model and rejects uns
   const presentation: unknown[] = [];
   const present = async (threadId: string | null, input: unknown) => {
     presentation.push({ threadId, input });
-    return 'Continua na aplicação Nod.';
+    return 'Continua na aplicação Soul.';
   };
   await channelReply(
     'Continua [em segurança](/credentials/secret-id?token=secret-token) ou [aprova](http://localhost:4310/payments/private-id). Consulta https://example.com/docs.',
@@ -4967,7 +4967,7 @@ test('channel presentation isolates private links from the model and rejects uns
   assert.equal(await channelReply(ordinary, { threadId: 'owned-thread', present }), ordinary);
   assert.equal(presentation.length, 1);
   for (const page of ['/vault', '/trust']) {
-    await channelReply(`Save it in Nod: ${page}?add=login`, { threadId: 'owned-thread', present });
+    await channelReply(`Save it in Soul: ${page}?add=login`, { threadId: 'owned-thread', present });
     assert.doesNotMatch(JSON.stringify(presentation), /(?:vault|trust)\?add/);
   }
   for (const generated of [
@@ -5149,7 +5149,7 @@ test(
         assert.doesNotMatch(JSON.stringify(input), /private-token|api\/artifacts/);
         if (input.kind === 'delivery' && input.secureAction) handoffPresentations.push(input);
         if (input.kind === 'delivery' && input.files) unavailableFiles.push(input.files);
-        return 'Continua na aplicação Nod.';
+        return 'Continua na aplicação Soul.';
       },
       transport,
       resolveAttachments: async (resolvedThreadId, ids) => {
@@ -5920,7 +5920,7 @@ test(
       }
       const rejectedImages = await addReply(
         'channel:whatsapp:555000:wamid.good',
-        'These files remain in Nod.',
+        'These files remain in Soul.',
         [
           { id: largeImageId },
           { id: brokenImageId },
@@ -5970,7 +5970,7 @@ test(
           failure === 'rejected' ? ['text', 'image', 'image', 'text'] : ['text', 'image', 'text'],
         );
         assert.deepEqual(delivered.at(-2)!.body.image, { id: `fixture-media-${uploaded.length}` });
-        assert.match(JSON.stringify(delivered.at(-1)!.body), /Continua na aplicação Nod/);
+        assert.match(JSON.stringify(delivered.at(-1)!.body), /Continua na aplicação Soul/);
         const acceptedIds: string[] = delivered.flatMap((_, index) =>
           failure === 'rejected' && index === 1
             ? []
@@ -6036,7 +6036,7 @@ test(
         await channels.drain();
         assert.equal(sent.length, before + 2);
         assert.equal(sent.at(-1)?.provider, provider);
-        assert.match(JSON.stringify(sent.at(-1)?.body), /Continua na aplicação Nod/);
+        assert.match(JSON.stringify(sent.at(-1)?.body), /Continua na aplicação Soul/);
         assert.match(
           provider === 'telegram' ? readable(sent.at(-2)!.body) : JSON.stringify(sent.at(-2)?.body),
           /The website needs sign-in/,
@@ -6071,7 +6071,7 @@ test(
       await app.close();
       const restarted = await createChannels(pool, {
         ownerId: 'local-development',
-        present: async () => 'Consulta os ficheiros na aplicação Nod.',
+        present: async () => 'Consulta os ficheiros na aplicação Soul.',
         resolveAttachments: async (_threadId, ids) => {
           if (ids.length !== 1 || ids[0] !== whatsappFileId)
             throw new Error('Attachment unavailable.');

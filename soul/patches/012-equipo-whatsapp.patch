@@ -1,0 +1,101 @@
+diff --git a/src/providers/chat-sdk/whatsapp.ts b/src/providers/chat-sdk/whatsapp.ts
+index 9bcd0c7d4cd473fcf37efd1062a983839dd546a4..a5fedc0190fcea58c0a08e366a9e8dbc15f16c25 100644
+--- a/src/providers/chat-sdk/whatsapp.ts
++++ b/src/providers/chat-sdk/whatsapp.ts
+@@ -30,6 +30,7 @@ import { contactAttachment, locationAttachment } from './content.ts';
+ import { canDeliverWhatsAppLiteral, whatsappText } from './format.ts';
+ import { contactCards, sharedLocation } from '../../shared/channel-content.ts';
+ import { errorCode } from '../../shared/error-code.ts';
++import { genericReply, teamInbound } from '../../shared/business-governance.ts';
+ 
+ const silent: SocketConfig['logger'] = {
+   level: 'silent',
+@@ -117,6 +118,9 @@ export function createWhatsAppLinkedTransport(options: {
+   let otherPhone = allowedNumber ?? allowedLid;
+   let received = Promise.resolve();
+   const drops = new Map<string, { at: number; suppressed: number }>();
++  // Chats of team members who wrote in, so replies can reach them; the channel layer checks again before each delivery that they are still in the team.
++  const teamChats = new Set<string>();
++  const strangerReplies = new Map<string, number>();
+   const channel: MessagingChannel = {
+     id: 'whatsapp',
+     status: 'setup_required',
+@@ -353,7 +357,7 @@ export function createWhatsAppLinkedTransport(options: {
+     const at = Number(message.messageTimestamp) * 1000 || Date.now();
+     if (!id) return drop('missing_id', message);
+     if (sentIds.has(id)) return drop('own_echo', message);
+-    const source = await sender(message, current);
++    let source = await sender(message, current);
+     if (closed || halted || socket !== current) return;
+     if (typeof source === 'string') return drop(source, message);
+     if (!('stranger' in source) && revokedLids.has(source.jid)) return drop('not_owner', message);
+@@ -362,19 +366,32 @@ export function createWhatsAppLinkedTransport(options: {
+       const code = /^[A-Za-z0-9_-]{32}$/.exec(
+         (content?.conversation ?? content?.extendedTextMessage?.text ?? '').trim(),
+       )?.[0];
+-      if (!code || !allowPairing) return drop('not_owner', message);
+-      pairing = {
+-        channelId: 'whatsapp',
+-        accountId: channel.accountId!,
+-        senderId: source.stranger,
+-        senderName: message.pushName?.trim().slice(0, 200) || 'Your other phone',
+-        messageId: id,
+-        threadId: source.jid,
+-        code,
+-        sentAt: new Date(at),
+-      };
+-      inputListener?.();
+-      return;
++      if (code) {
++        if (!allowPairing) return drop('not_owner', message);
++        pairing = {
++          channelId: 'whatsapp',
++          accountId: channel.accountId!,
++          senderId: source.stranger,
++          senderName: message.pushName?.trim().slice(0, 200) || 'Your other phone',
++          messageId: id,
++          threadId: source.jid,
++          code,
++          sentAt: new Date(at),
++        };
++        inputListener?.();
++        return;
++      }
++      // Team members write to the business number too. Anyone else gets no answer, or only the fixed reply when the owner restricted Soul to the team.
++      const team = await teamInbound({ channel: 'whatsapp', id: source.stranger }).catch(
++        () => undefined,
++      );
++      if (closed || halted || socket !== current) return;
++      if (team?.policy !== 'converse') {
++        if (team?.policy === 'generic') answerStranger(source.jid);
++        return drop('not_owner', message);
++      }
++      teamChats.add(source.jid);
++      source = { phone: source.stranger, jid: source.jid };
+     }
+     if (!content)
+       return drop(
+@@ -667,6 +684,14 @@ export function createWhatsAppLinkedTransport(options: {
+     });
+     await starting;
+   }
++  function answerStranger(jid: string) {
++    const now = Date.now();
++    if (now - (strangerReplies.get(jid) ?? 0) < 86_400_000) return;
++    strangerReplies.set(jid, now);
++    while (strangerReplies.size > 1000)
++      strangerReplies.delete(strangerReplies.keys().next().value!);
++    void send(jid, { text: genericReply }).catch(() => {});
++  }
+   async function send(
+     jid: string,
+     content: Parameters<Socket['sendMessage']>[1],
+@@ -709,7 +734,7 @@ export function createWhatsAppLinkedTransport(options: {
+       input.channelId !== 'whatsapp' ||
+       input.accountId !== channel.accountId ||
+       !/^\d+@(s\.whatsapp\.net|lid)$/.test(input.threadId) ||
+-      (!otherPhone && !selfChat(input.threadId))
++      (!otherPhone && !selfChat(input.threadId) && !teamChats.has(input.threadId))
+     )
+       throw new Error('The WhatsApp target is unavailable.');
+   };

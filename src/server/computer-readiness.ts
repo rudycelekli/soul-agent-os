@@ -6,7 +6,7 @@ export function createComputerReadiness() {
   let state: ComputerUpdate | undefined;
   const waiters = new Set<Waiter>();
   const failure = (error: { code?: string; message: string }) =>
-    Object.assign(new Error(`Nod’s private computer is unavailable. ${error.message}`), {
+    Object.assign(new Error(`Soul’s private computer is unavailable. ${error.message}`), {
       code: error.code,
     });
   return {
