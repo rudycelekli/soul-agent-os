@@ -1,5 +1,5 @@
 diff --git a/src/providers/chat-sdk/index.ts b/src/providers/chat-sdk/index.ts
-index 93faea20dba6cf1141a213dc76048ab1e0d7fc47..3c6f9443da4eea5e7e49e5359d301e08dbf0cfc5 100644
+index dc304f1ced855b39475f61107fcc988cd8a92587..586df4532d389ad8c37a9d1882a62b49f6b86785 100644
 --- a/src/providers/chat-sdk/index.ts
 +++ b/src/providers/chat-sdk/index.ts
 @@ -24,6 +24,7 @@ import {
@@ -7,10 +7,10 @@ index 93faea20dba6cf1141a213dc76048ab1e0d7fc47..3c6f9443da4eea5e7e49e5359d301e08
  import { modelServiceError } from '../model-error.ts';
  import { errorCode } from '../../shared/error-code.ts';
 +import { genericReply, teamInbound } from '../../shared/business-governance.ts';
+ import { shorten } from '../../shared/text.ts';
  import {
    canDeliverWhatsAppLiteral,
-   hasLiteralBlock,
-@@ -210,6 +211,10 @@ class Telegram extends TelegramAdapter {
+@@ -229,6 +230,10 @@ class Telegram extends TelegramAdapter {
      return this.buildReplyParameters(replyToMessageId, chatId);
    }
  
@@ -21,7 +21,7 @@ index 93faea20dba6cf1141a213dc76048ab1e0d7fc47..3c6f9443da4eea5e7e49e5359d301e08
    typing(threadId: string, signal?: AbortSignal) {
      return this.telegramFetch(
        'sendChatAction',
-@@ -457,6 +462,15 @@ export function createChatSdkTransport(
+@@ -515,6 +520,15 @@ export function createChatSdkTransport(
        ? { supportsAttachments: true, replyWindowMs: 86400000, presenceMs: 20000 }
        : { supportsAttachments: true, presenceMs: 3000 }),
    }));
@@ -37,7 +37,7 @@ index 93faea20dba6cf1141a213dc76048ab1e0d7fc47..3c6f9443da4eea5e7e49e5359d301e08
    const error = (status: number, message: string): MessagingWebhookResult => ({
      status,
      body: { error: message },
-@@ -903,8 +917,19 @@ export function createChatSdkTransport(
+@@ -961,8 +975,19 @@ export function createChatSdkTransport(
          );
          if (pairing) return { ...accepted(), pairing };
          if (String(parsed.data.from.id) !== env.TELEGRAM_ALLOWED_USER_ID) {
