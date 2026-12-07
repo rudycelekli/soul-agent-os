@@ -1,7 +1,10 @@
 import type { Pool, PoolClient } from 'pg';
 import {
   actionDecision,
+  cachedTeamMember,
   loadTeamRoster,
+  ownerApprovalNote,
+  senderContext,
   teamMemberById,
   type Resolution,
 } from '../shared/business-governance.ts';
@@ -55,4 +58,71 @@ export async function teamApprovalReason(
     if (result.decision === 'owner_approval') return result.reason;
   }
   return undefined;
+}
+
+type Identity = { provider: string; account_id: string; sender_id: string };
+type LinkedChannel = {
+  id: string;
+  status: string;
+  accountId?: string;
+  allowedSenderIds: readonly string[];
+};
+
+export function teamChannels(options: {
+  pool: Pick<Pool, 'query'>;
+  ownerId: string;
+  ownerPermitted: (row: Identity) => boolean;
+  channels: () => readonly LinkedChannel[];
+  conversationChannel: (row: Identity) => string;
+}) {
+  const { pool, ownerId, ownerPermitted } = options;
+  function member(row: Identity): Resolution {
+    if (row.provider !== 'whatsapp' && row.provider !== 'telegram') return { kind: 'unknown' };
+    if (ownerPermitted(row)) return { kind: 'unknown' };
+    const linked = options
+      .channels()
+      .some(
+        (channel) =>
+          channel.id === row.provider &&
+          channel.status === 'configured' &&
+          channel.accountId === row.account_id &&
+          channel.allowedSenderIds.length > 0,
+      );
+    return linked
+      ? cachedTeamMember({ channel: row.provider, id: row.sender_id })
+      : { kind: 'unknown' };
+  }
+  return {
+    member,
+    async load(row: Identity) {
+      if (!ownerPermitted(row)) await loadTeamRoster();
+    },
+    prefix(resolution: Resolution, text: string) {
+      return resolution.kind === 'member' ? `[${senderContext(resolution)}]\n\n${text}` : text;
+    },
+    record(client: PoolClient, messageId: string, resolution: Resolution) {
+      return recordTeamMessage(client, ownerId, messageId, resolution);
+    },
+    async delivery(row: Identity & { message_id: string }): Promise<{
+      reason?: string;
+      note?: string;
+    }> {
+      if (ownerPermitted(row)) return {};
+      const turn = (
+        await pool.query<{ channel: string | null }>(
+          `SELECT u.channel FROM messages m JOIN turns u ON u.id=m.turn_id AND u.owner_id=m.owner_id
+           WHERE m.id=$1 AND m.owner_id=$2`,
+          [row.message_id, ownerId],
+        )
+      ).rows[0];
+      if (turn?.channel !== options.conversationChannel(row))
+        return { reason: 'team_member_private' };
+      if (!(await pool.query("SELECT to_regclass('approvals') AS name")).rows[0]?.name) return {};
+      const approval = await pool.query(
+        'SELECT 1 FROM approvals WHERE owner_id=$1 AND confirmation_message_id=$2',
+        [ownerId, row.message_id],
+      );
+      return approval.rowCount ? { note: ownerApprovalNote } : {};
+    },
+  };
 }

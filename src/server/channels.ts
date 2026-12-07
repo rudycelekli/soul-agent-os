@@ -35,14 +35,7 @@ import type { ChatConfirmationInput } from './approvals.ts';
 import { channelText } from './channel-text.ts';
 import { appPages } from '../shared/app-links.ts';
 import { pendingAnswerChoicesSql } from './answer-choices.ts';
-import {
-  cachedTeamMember,
-  loadTeamRoster,
-  ownerApprovalNote,
-  senderContext,
-  type Resolution,
-} from '../shared/business-governance.ts';
-import { recordTeamMessage } from './business-team.ts';
+import { teamChannels } from './business-team.ts';
 
 const replyCommand = /^\/(memory|context|usage)(?:@[A-Za-z0-9_]+)?$/i;
 const taskCommand = /^\/(tasks|status|stop|clear)(?:@[A-Za-z0-9_]+)?$/i;
@@ -539,24 +532,15 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
     );
   }
 
-  // A team member writing from WhatsApp or Telegram, on a channel the owner already linked.
-  function teamMember(row: ChannelIdentity): Resolution {
-    if (row.provider !== 'whatsapp' && row.provider !== 'telegram') return { kind: 'unknown' };
-    if (ownerPermitted(row)) return { kind: 'unknown' };
-    const linked = channels.some(
-      (channel) =>
-        channel.id === row.provider &&
-        channel.status === 'configured' &&
-        channel.accountId === row.account_id &&
-        channel.allowedSenderIds.length > 0,
-    );
-    return linked
-      ? cachedTeamMember({ channel: row.provider, id: row.sender_id })
-      : { kind: 'unknown' };
-  }
-
+  const team = teamChannels({
+    pool,
+    ownerId,
+    ownerPermitted,
+    channels: () => channels,
+    conversationChannel,
+  });
   function permitted(row: ChannelIdentity) {
-    return ownerPermitted(row) || teamMember(row).kind === 'member';
+    return ownerPermitted(row) || team.member(row).kind === 'member';
   }
 
   function owned(row: ChannelIdentity) {
@@ -902,10 +886,9 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
     let { text } = parsed.data;
     const identity = { provider: channelId, account_id: accountId, sender_id: senderId };
     if (closed || replacing) return;
-    if (!ownerPermitted(identity)) await loadTeamRoster();
+    await team.load(identity);
     if (!permitted(identity)) return dropped('not_linked');
-    // Team members talk with Soul but can't answer the owner's confirmations or run commands.
-    const member = teamMember(identity);
+    const member = team.member(identity);
     let media: Awaited<ReturnType<ChannelMedia['prepare']>> | undefined;
     try {
       const sourceId = `channel:${channelId}:${accountId}:${messageId}`;
@@ -1019,7 +1002,7 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
       const verificationReply =
         member.kind !== 'member' &&
         (classifyVerificationReply(text).kind !== 'ordinary' || Boolean(securityCodeIn(text)));
-      if (member.kind === 'member') text = `[${senderContext(member)}]\n\n${text}`;
+      text = team.prefix(member, text);
       if (
         recorded &&
         (recorded.state === 'discarded' || !verificationReply || !options.acceptVerification)
@@ -1074,7 +1057,7 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
             media?.usageIds ?? [],
           ],
         );
-        await recordTeamMessage(database, ownerId, acceptedMessageId, member);
+        await team.record(database, acceptedMessageId, member);
         if (strict && (closed || replacing || receiveSignal.aborted || !permitted(identity)))
           throw new Error('Channel configuration changed.');
         return true;
@@ -1483,25 +1466,8 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
           : permitted(row)
             ? null
             : 'channel_access_changed';
-    // A team member receives only the replies to their own messages, and never the confirmation itself when an action waits for the owner's approval.
-    let teamNote: string | undefined;
-    if (!reason && !ownerPermitted(row)) {
-      const turn = (
-        await pool.query<{ channel: string | null }>(
-          `SELECT u.channel FROM messages m JOIN turns u ON u.id=m.turn_id AND u.owner_id=m.owner_id
-           WHERE m.id=$1 AND m.owner_id=$2`,
-          [row.message_id, ownerId],
-        )
-      ).rows[0];
-      if (turn?.channel !== conversationChannel(row)) reason = 'team_member_private';
-      else if ((await pool.query("SELECT to_regclass('approvals') AS name")).rows[0]?.name) {
-        const approval = await pool.query(
-          'SELECT 1 FROM approvals WHERE owner_id=$1 AND confirmation_message_id=$2',
-          [ownerId, row.message_id],
-        );
-        if (approval.rowCount) teamNote = ownerApprovalNote;
-      }
-    }
+    const teamDelivery = reason ? {} : await team.delivery(row);
+    reason ??= teamDelivery.reason ?? null;
     const replyWindowMs = channels.find((channel) => channel.id === row.provider)?.replyWindowMs;
     if (!reason && replyWindowMs !== undefined) {
       const latest = await pool.query(
@@ -1581,7 +1547,7 @@ export async function createChannels(pool: Pool, options: ChannelOptions) {
         },
       );
       if (fallback && text !== fallback) text = [text, fallback].filter(Boolean).join('\n\n');
-      if (teamNote) text = teamNote;
+      if (teamDelivery.note) text = teamDelivery.note;
     } catch (cause) {
       logFailure('channel_presentation_failed', cause);
       await block('presentation_unavailable');
