@@ -1,6 +1,7 @@
 import {
   approvalCategoryLabels,
   defaultTeamSettings,
+  internationalNumber,
   personRoleLabels,
   type ApprovalCategory,
   type Person,
@@ -50,10 +51,10 @@ export function normalizeTelegram(value: string) {
 
 function matches(person: Person, sender: Sender) {
   if (sender.channel === 'whatsapp') {
-    const want = normalizePhone(person.whatsapp);
-    const got = normalizePhone(sender.id);
-    // Numbers saved without the country code still match the end of the full number.
-    return want.length >= 7 && got.length >= 7 && (got === want || got.endsWith(want));
+    // WhatsApp gives the sender's full number, so a member matches only with the same full number.
+    // A number saved without its country code matches no one, and an internal WhatsApp id (with an @) is never a number.
+    const want = internationalNumber(person.whatsapp);
+    return want !== undefined && !sender.id.includes('@') && normalizePhone(sender.id) === want;
   }
   const want = normalizeTelegram(person.telegram);
   if (!want) return false;

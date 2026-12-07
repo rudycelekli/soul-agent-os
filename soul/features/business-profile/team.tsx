@@ -27,6 +27,7 @@ import { t } from '../lib/i18n';
 import {
   approvalCategories,
   approvalCategoryLabels,
+  internationalNumber,
   personRoleHints,
   personRoleLabels,
   personRoles,
@@ -34,6 +35,7 @@ import {
   type Person,
   type PersonData,
   type PersonRole,
+  whatsappNumberHint,
 } from '../../shared/business-people';
 import './business-team.css';
 
@@ -93,6 +95,9 @@ function toPerson(draft: Draft) {
     ],
   };
 }
+
+const missingCountryCode = (whatsapp: string) =>
+  Boolean(whatsapp.trim()) && internationalNumber(whatsapp) === undefined;
 
 const avatarTones = 6;
 
@@ -158,6 +163,11 @@ function PersonCard({ person, onEdit }: { person: Person; onEdit(): void }) {
             </li>
           ))}
         </ul>
+      )}
+      {person.chatAccess && missingCountryCode(person.whatsapp) && (
+        <p className="business-person-warning">
+          {t('Soul won’t recognize this WhatsApp number until it has the country code.')}
+        </p>
       )}
       {person.chatAccess && (
         <p className="business-person-chat">
@@ -376,9 +386,10 @@ export function BusinessTeam({ active, onAsk }: { active: boolean; onAsk(text: s
               </fieldset>
             )}
             <div className="business-person-grid">
-              <Field label={t('WhatsApp')}>
+              <Field label={t('WhatsApp')} hint={t(whatsappNumberHint)}>
                 <Input
                   value={draft.whatsapp}
+                  aria-invalid={missingCountryCode(draft.whatsapp) || undefined}
                   maxLength={40}
                   inputMode="tel"
                   placeholder="+56 9 1234 5678"
@@ -468,7 +479,10 @@ export function BusinessTeam({ active, onAsk }: { active: boolean; onAsk(text: s
               >
                 {t('Cancel')}
               </Button>
-              <Button type="submit" disabled={saving || !draft.name.trim()}>
+              <Button
+                type="submit"
+                disabled={saving || !draft.name.trim() || missingCountryCode(draft.whatsapp)}
+              >
                 {saving ? t('Saving…') : t('Save')}
               </Button>
             </div>

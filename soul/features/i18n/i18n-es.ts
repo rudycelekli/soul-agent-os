@@ -504,6 +504,10 @@ export const spanish: Record<string, string> = {
   'Can talk to Soul in groups': 'Puede hablar con Soul en grupos',
   'Give this person a role in Soul first.': 'Primero dale un rol en Soul.',
   'Add their WhatsApp or Telegram first.': 'Primero añade su WhatsApp o Telegram.',
+  'Write it with the country code, such as +56 9 1234 5678.':
+    'Escríbelo con el código de país, por ejemplo +56 9 1234 5678.',
+  'Soul won’t recognize this WhatsApp number until it has the country code.':
+    'Soul no reconocerá este número de WhatsApp hasta que tenga el código de país.',
   'Takes effect once team mode is on. Until then, Soul only answers you.':
     'Se activa con el modo equipo. Mientras tanto, Soul solo te responde a ti.',
   'Separate them with commas, such as kitchen, morning shift.':
