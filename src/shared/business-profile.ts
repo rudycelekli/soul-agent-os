@@ -69,6 +69,58 @@ export type BusinessProfile = z.infer<typeof businessProfileSchema>;
 
 export type FieldSource = { by: 'owner' | 'agent'; at: string; url?: string };
 
+// Renamed fields, as 'section.oldKey': 'section.newKey'. Adding or removing a field needs no entry.
+export const businessFieldRenames: Readonly<Record<string, FieldPath>> = {};
+
+const storedValue = (stored: unknown, path: string): unknown => {
+  const [section, key] = path.split('.') as [string, string];
+  if (!stored || typeof stored !== 'object') return undefined;
+  const fields = (stored as Record<string, unknown>)[section];
+  return fields && typeof fields === 'object'
+    ? (fields as Record<string, unknown>)[key]
+    : undefined;
+};
+
+// Brings a saved profile to today's fields: new ones start empty, removed ones drop, renamed ones keep their value.
+export function normalizeBusinessProfile(
+  stored: unknown,
+  renames: Readonly<Record<string, FieldPath>> = businessFieldRenames,
+): BusinessProfile {
+  const profile: Record<string, Record<string, string | null>> = {};
+  for (const section of businessSections) profile[section] = {};
+  const set = (path: string, value: unknown) => {
+    const [section, key] = path.split('.') as [string, string];
+    profile[section]![key] = typeof value === 'string' && value.trim() ? value : null;
+  };
+  for (const path of businessFieldPaths) set(path, storedValue(stored, path));
+  for (const [from, to] of Object.entries(renames))
+    if (valueIsEmpty(profile, to)) set(to, storedValue(stored, from));
+  return profile as BusinessProfile;
+}
+
+const valueIsEmpty = (profile: Record<string, Record<string, string | null>>, path: string) => {
+  const [section, key] = path.split('.') as [string, string];
+  return !profile[section]?.[key];
+};
+
+// The sources of a saved profile, keeping only fields that still exist (renamed ones included).
+export function normalizeBusinessSources(
+  stored: unknown,
+  renames: Readonly<Record<string, FieldPath>> = businessFieldRenames,
+): Partial<Record<FieldPath, FieldSource>> {
+  const saved = (stored && typeof stored === 'object' ? stored : {}) as Record<string, unknown>;
+  const known = new Set<string>(businessFieldPaths);
+  const sources: Partial<Record<FieldPath, FieldSource>> = {};
+  for (const [path, source] of Object.entries(saved))
+    if (known.has(path) && source && typeof source === 'object')
+      sources[path as FieldPath] = source as FieldSource;
+  for (const [from, to] of Object.entries(renames)) {
+    const source = saved[from];
+    if (!sources[to] && source && typeof source === 'object') sources[to] = source as FieldSource;
+  }
+  return sources;
+}
+
 const longPaths = new Set<string>(
   businessSections.flatMap((section) =>
     businessFields[section].filter((field) => field.long).map((field) => `${section}.${field.key}`),

@@ -4,7 +4,10 @@ import {
   businessChangesSchema,
   businessFieldPaths,
   businessProfileNote,
+  businessProfileSchema,
   legalPaths,
+  normalizeBusinessProfile,
+  normalizeBusinessSources,
   sniffImage,
 } from '../src/shared/business-profile.ts';
 import { unsafe } from '../src/server/memory-tree.ts';
@@ -71,6 +74,35 @@ test('businessProfileNote drops Argentine numbers that look like cards and keeps
   assert.match(note, /Buenos Aires/);
   assert.match(note, /Email: hola@cafesur\.example\./);
   assert.match(note, /Hours: Mon to Fri 8 to 20\./);
+});
+
+test('a profile saved with an older list of fields still validates once normalized', () => {
+  const saved = {
+    identity: { name: 'Hotel Andes', fax: '+56 2 2222 2222' },
+    contact: { phone: '+56 9 1234 5678', email: 42 },
+    retired: { anything: 'x' },
+  };
+  assert.equal(businessProfileSchema.safeParse(saved).success, false);
+  const profile = normalizeBusinessProfile(saved);
+  assert.equal(businessProfileSchema.safeParse(profile).success, true);
+  assert.equal(profile.identity.name, 'Hotel Andes');
+  assert.equal(profile.contact.phone, '+56 9 1234 5678');
+  assert.equal(profile.contact.email, null);
+  assert.equal(profile.operations.hours, null);
+  assert.equal('fax' in profile.identity, false);
+  assert.equal('retired' in profile, false);
+  assert.deepEqual(normalizeBusinessProfile(null), normalizeBusinessProfile({}));
+});
+
+test('a renamed field keeps its saved value and source', () => {
+  const renames = { 'contact.mobile': 'contact.whatsapp' } as const;
+  const saved = { contact: { mobile: '+56 9 1234 5678' } };
+  const source = { by: 'owner' as const, at: '2026-01-01T00:00:00.000Z' };
+  assert.equal(normalizeBusinessProfile(saved, renames).contact.whatsapp, '+56 9 1234 5678');
+  assert.deepEqual(
+    normalizeBusinessSources({ 'contact.mobile': source, 'identity.fax': source }, renames),
+    { 'contact.whatsapp': source },
+  );
 });
 
 test('every sidebar page opens in the desktop app with the owner key', () => {
