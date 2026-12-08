@@ -1,3 +1,4 @@
+import { t } from '../../../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { OnboardingStep } from '../../../../shared/onboarding';
 import { OnboardingFrame } from '../frame';
@@ -35,7 +36,7 @@ export function DesktopPreferencesSetup({
       .then((value) => {
         if (!current) return;
         if (value.preferenceStep !== 'complete')
-          throw new Error('Nod couldn’t finish setup. Try again.');
+          throw new Error(t('Soul couldn’t finish setup. Try again.'));
         ready.current();
       })
       .catch((cause) => {
@@ -60,7 +61,7 @@ export function DesktopPreferencesSetup({
                 setRetry((value) => value + 1);
               }}
             >
-              Try again
+              {t('Try again')}
             </Button>
           </Notice>
         )}

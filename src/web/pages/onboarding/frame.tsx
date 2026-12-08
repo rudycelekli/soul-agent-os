@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import type { ReactNode, Ref } from 'react';
 import { Bug } from '../../components/icons';
 import { onboardingSteps, type OnboardingStep } from '../../../shared/onboarding';
@@ -5,13 +6,13 @@ import { NodGlyph } from '../../components/motion';
 import { Button } from '../../components/ui';
 
 const stepNames: Record<OnboardingStep, string> = {
-  welcome: 'Welcome to Nod',
-  about: 'About you',
-  email: 'Connect your email',
-  brain: 'Connect an AI provider',
-  notifications: 'Notifications',
-  privacy: 'Help improve Nod',
-  join: 'Stay up to date',
+  welcome: t('Welcome to Soul'),
+  about: t('About you'),
+  email: t('Connect your email'),
+  brain: t('Connect an AI provider'),
+  notifications: t('Notifications'),
+  privacy: t('Help improve Soul'),
+  join: t('Stay up to date'),
 };
 
 export function OnboardingFrame({
@@ -38,12 +39,15 @@ export function OnboardingFrame({
         <header className="ob-header">
           <div className="ob-brand">
             <NodGlyph mode="still" />
-            <span>Nod</span>
+            <span>Soul</span>
           </div>
           <div
             className="ob-dots"
             role="img"
-            aria-label={`Step ${index + 1} of ${progressSteps.length}`}
+            aria-label={t('Step {step} of {total}', {
+              step: index + 1,
+              total: progressSteps.length,
+            })}
           >
             {progressSteps.map((dot, at) => (
               <span
@@ -60,10 +64,10 @@ export function OnboardingFrame({
                 size="sm"
                 className="ob-feedback"
                 onClick={onFeedback}
-                aria-label="Report bug"
+                aria-label={t('Report bug')}
               >
                 <Bug size={16} aria-hidden="true" />
-                <span className="ob-header-label">Report bug</span>
+                <span className="ob-header-label">{t('Report bug')}</span>
               </Button>
             )}
           </div>

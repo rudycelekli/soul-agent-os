@@ -182,10 +182,26 @@ test('models and routers complete tool discovery inside the endpoint context', a
       const bodies: Record<string, any>[] = [];
       const requestBudgets: number[] = [];
       let selectedOutput = 0;
-      const documentation =
-        id === 'fixture-docs-small'
-          ? createDocumentation(join(process.cwd(), 'docs/src/content/docs'))
-          : undefined;
+      let documentation: ReturnType<typeof createDocumentation> | undefined;
+      if (id === 'fixture-docs-small') {
+        // A tiny synthetic docs tree keeps this fixture independent of how large the real docs grow.
+        const docs = await mkdtemp(join(tmpdir(), 'nod-small-docs-'));
+        test.after(() => rm(docs, { recursive: true, force: true }));
+        await mkdir(join(docs, 'integrations'), { recursive: true });
+        await writeFile(
+          join(docs, 'index.md'),
+          '---\ntitle: Synthetic overview\n---\n\nSynthetic overview of the assistant.\n',
+        );
+        await writeFile(
+          join(docs, 'integrations/composio.md'),
+          '---\ntitle: Composio\n---\n\n## Composio zero data retention\n\nComposio zero data retention keeps synthetic app data out of stored logs.\n',
+        );
+        await writeFile(
+          join(docs, 'integrations/channels.md'),
+          '---\ntitle: Channels\n---\n\nSynthetic note about chat channels.\n',
+        );
+        documentation = createDocumentation(docs);
+      }
       const docsSection = (await documentation?.search('Composio zero data retention'))?.[0];
       assert.ok(!documentation || docsSection);
       const calls =
@@ -945,7 +961,7 @@ test('an oversized result keeps an inline preview while the workspace is unavail
   assert.match(saved.message, /unavailable/);
 });
 
-test('send_message shows the card schema only to models that need it and leaves card checks to Nod', async (t) => {
+test('send_message shows the card schema only to models that need it and leaves card checks to Soul', async (t) => {
   const { workspace } = await hostSandbox(t);
   const { toolDefinitions } = await import('../src/runtime/tools.ts');
   const { writesCardsUnaided } = await import('../src/shared/models.ts');
@@ -2507,7 +2523,7 @@ test('Pi runs independent public web reads together through the tool guard', asy
   }
 });
 
-test('Pi sessions use native tools on the sandbox workspace plus Nod tools', async () => {
+test('Pi sessions use native tools on the sandbox workspace plus Soul tools', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nod-pi-native-'));
   const { workspace, scripts } = recordingWorkspace();
   const ran: string[] = [];

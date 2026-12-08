@@ -23,6 +23,7 @@ import {
 } from './owner-instructions.ts';
 
 import { createTrustReview } from './trust-review.ts';
+import { teamApprovalReason } from './business-team.ts';
 
 export type TrustReason = 'background' | 'schedule' | 'unrequested' | 'rule';
 
@@ -279,7 +280,20 @@ export function createTrust(options: {
               : 'basis_rejected'
             : 'no_answer',
       });
-    if (basis) {
+    // A request from a team member runs only within what that member can approve.
+    const teamReason =
+      basis && !['read', 'approved', 'scheduleApproval'].includes(basis.kind)
+        ? await teamApprovalReason(
+            pool,
+            ownerId,
+            [
+              ...origin.messageIds,
+              ...('messageId' in basis && basis.messageId ? [basis.messageId] : []),
+            ],
+            action,
+          )
+        : undefined;
+    if (basis && !teamReason) {
       const latest = await context();
       const permission = ({ words }: typeof captured) =>
         JSON.stringify([words.userRules ?? '', words.standingInstruction ?? '']);

@@ -1,0 +1,355 @@
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/soul/fonts/Newsreader.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/soul/fonts/Newsreader-Italic.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Syne';
+  src: url('/soul/fonts/Syne-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --sky-a: #3f83d6;
+  --sky-b: #86b7ea;
+  --sky-c: #dfeaf4;
+  --ink: #1a1b1f;
+  --ink-2: rgba(26, 27, 31, 0.62);
+  --ink-3: rgba(26, 27, 31, 0.4);
+  --ink-inv: #ffffff;
+  --card: rgba(255, 255, 255, 0.58);
+  --card-2: rgba(255, 255, 255, 0.36);
+  --sheet: rgba(250, 251, 254, 0.86);
+  --solid: #ffffff;
+  --hair: rgba(26, 27, 31, 0.1);
+  --bar: rgba(255, 255, 255, 0.76);
+  --ok: #157a53;
+  --warn: #9a5b08;
+  --bad: #b3372e;
+  --soul-shadow: 0 1px 1px rgba(20, 30, 60, 0.04), 0 14px 34px rgba(20, 30, 60, 0.09);
+  --lift: 0 1px 2px rgba(20, 30, 60, 0.1), 0 0 0 1px rgba(26, 27, 31, 0.06);
+  --font-ui: 'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-logo: 'Syne', 'Geist', 'Helvetica Neue', Arial, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sky-a: #070b1e;
+  --sky-b: #141b3f;
+  --sky-c: #27305c;
+  --ink: #eef0fb;
+  --ink-2: rgba(238, 240, 251, 0.68);
+  --ink-3: rgba(238, 240, 251, 0.44);
+  --ink-inv: #12162c;
+  --card: rgba(18, 24, 54, 0.52);
+  --card-2: rgba(18, 24, 54, 0.34);
+  --sheet: rgba(17, 22, 48, 0.9);
+  --solid: rgba(255, 255, 255, 0.15);
+  --hair: rgba(238, 240, 251, 0.13);
+  --bar: rgba(20, 26, 58, 0.8);
+  --ok: #62d8a7;
+  --warn: #f2b75f;
+  --bad: #ff9085;
+  --soul-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
+  --lift: 0 0 0 1px rgba(238, 240, 251, 0.1);
+}
+
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  --brand-pink: var(--ink);
+  --pink-10: var(--card-2);
+  --pink-20: var(--card);
+  --pink-30: var(--hair);
+  --pink-70: var(--ink);
+  --pink-80: var(--ink-2);
+  --background: transparent;
+  --canvas: transparent;
+  --sidebar: var(--bar);
+  --surface: var(--card);
+  --surface-overlay: var(--sheet);
+  --surface-subtle: var(--card-2);
+  --surface-inset: var(--card-2);
+  --hover: var(--card-2);
+  --nav-hover: var(--card-2);
+  --foreground: var(--ink);
+  --text-secondary: var(--ink-2);
+  --muted-foreground: var(--ink-2);
+  --placeholder: var(--ink-3);
+  --accent: var(--ink);
+  --accent-soft: var(--solid);
+  --accent-border: var(--hair);
+  --link: var(--ink);
+  --link-hover: var(--ink-2);
+  --primary: var(--ink);
+  --primary-hover: color-mix(in srgb, var(--ink) 86%, transparent);
+  --primary-pressed: color-mix(in srgb, var(--ink) 78%, transparent);
+  --primary-foreground: var(--ink-inv);
+  --chat-sent: var(--card-2);
+  --chat-sent-foreground: var(--ink);
+  --control: var(--solid);
+  --control-hover: var(--card);
+  --control-foreground: var(--ink);
+  --control-active: var(--card-2);
+  --input-background: var(--card);
+  --input: var(--hair);
+  --input-hover: var(--ink-3);
+  --border: var(--hair);
+  --ring: var(--ink);
+  --focus-border: var(--ink-3);
+  --focus-halo: 0 0 0 4px var(--hair);
+  --selection: color-mix(in srgb, var(--sky-b) 45%, transparent);
+  --dot-grid: var(--hair);
+  --destructive: var(--bad);
+  --destructive-hover: color-mix(in srgb, var(--bad) 85%, black);
+  --error: var(--bad);
+  --success: var(--ok);
+  --warning: var(--warn);
+  --info: var(--ink-2);
+  --error-soft: color-mix(in srgb, var(--bad) 12%, var(--card));
+  --success-soft: color-mix(in srgb, var(--ok) 12%, var(--card));
+  --warning-soft: color-mix(in srgb, var(--warn) 12%, var(--card));
+  --info-soft: var(--card-2);
+  --chart-1: var(--ink);
+  --chart-3: var(--ink-2);
+  --chart-5: var(--ink-3);
+  --chart-line-1: var(--ink);
+  --chart-line-3: var(--ink-3);
+  --shadow-sm: var(--lift);
+  --shadow-composer: var(--soul-shadow);
+  --shadow-menu: var(--soul-shadow);
+  --shadow-dialog: var(--soul-shadow);
+  --control-radius: 13px;
+  --input-radius: 21px;
+  --card-radius: 28px;
+  --dialog-radius: 32px;
+  --menu-radius: 24px;
+  --menu-item-radius: 13px;
+  --font-sans: var(--font-ui);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: linear-gradient(var(--sky-a), var(--sky-b) 55%, var(--sky-c)) fixed;
+  color: var(--ink);
+  letter-spacing: -0.011em;
+}
+
+.sidebar,
+.composer,
+.dialog-content,
+.menu,
+[role='menu'],
+[role='dialog'] {
+  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+  backdrop-filter: blur(26px) saturate(1.25);
+}
+
+.sidebar {
+  background: var(--bar);
+  box-shadow: var(--soul-shadow);
+}
+
+.dialog-content,
+[role='dialog'] {
+  background: var(--sheet);
+}
+
+.composer {
+  background: var(--card);
+  border-color: transparent;
+  border-radius: 28px;
+  box-shadow: var(--soul-shadow);
+}
+
+.chat-page .message .message-body {
+  border-radius: 21px;
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+
+.chat-page .message-assistant .message-body {
+  --message-background: var(--card);
+  box-shadow: var(--soul-shadow);
+}
+
+.nav-link-active,
+.sidebar .nav-link-active:hover {
+  background: var(--ink);
+  color: var(--ink-inv);
+}
+.nav-link-active svg,
+.sidebar .nav-link-active:hover svg {
+  color: var(--ink-inv);
+}
+
+.button:not(:disabled) {
+  transition:
+    transform 0.15s ease,
+    background 0.2s,
+    color 0.2s;
+}
+.button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+:focus-visible {
+  outline-color: var(--ink);
+}
+
+h1:not(.message-body h1),
+.page-title,
+.ob-welcome-copy {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.brand-glyph,
+.ob-welcome-mark {
+  display: none;
+}
+
+.brand,
+.ob-welcome-wordmark {
+  font-family: var(--font-logo);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+}
+
+.soul-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  white-space: nowrap;
+}
+.soul-wordmark em {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.62em;
+  letter-spacing: -0.011em;
+  color: var(--ink-2);
+}
+
+.ob-glyph {
+  border-radius: 50%;
+  background: url('/soul/mark-light.svg') center / 74% no-repeat;
+}
+:root[data-theme='dark'] .ob-glyph {
+  background-image: url('/soul/mark-dark.svg');
+}
+.ob-glyph > circle:not(.ob-glyph-track):not(.ob-glyph-trail),
+.ob-glyph > .ob-glyph-orbit {
+  opacity: 0;
+}
+.ob-glyph:has(> .ob-glyph-orbit[data-phase='spin']) {
+  animation: soul-breathe 1.4s ease-in-out infinite;
+}
+@keyframes soul-breathe {
+  50% {
+    transform: scale(0.88);
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:not(:disabled) {
+    transition: none;
+  }
+  .button:not(:disabled):hover,
+  .button:not(:disabled):active {
+    transform: none;
+  }
+  .ob-glyph:has(> .ob-glyph-orbit[data-phase='spin']) {
+    animation: none;
+  }
+  :root .artifacts-card:hover,
+  :root .artifacts-card:focus-within {
+    transform: none;
+  }
+}
+
+/* Artifacts (Nod 0.10.8): same glass material and radius as the rest of Soul. */
+:root .artifacts-type {
+  --tile: var(--card);
+  --tile-ink: var(--ink-2);
+}
+:root .artifacts-type[data-type='docs'],
+:root .artifacts-card-glyph[data-type='docs'] {
+  --tile-ink: var(--sky-a);
+}
+:root[data-theme='dark'] .artifacts-type[data-type='docs'],
+:root[data-theme='dark'] .artifacts-card-glyph[data-type='docs'] {
+  --tile-ink: #9cc2f0;
+}
+:root .artifacts-type[data-type='images'],
+:root .artifacts-card-glyph[data-type='images'] {
+  --tile-ink: var(--ink);
+}
+:root .artifacts-type[data-type] {
+  --tile: var(--card);
+}
+:root .artifacts-type-tile {
+  border-radius: 21px;
+  box-shadow: var(--lift);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+:root .artifacts-type[aria-pressed='true'] .artifacts-type-tile {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+:root .artifacts-card {
+  border-color: transparent;
+  border-radius: 21px;
+  background: var(--card);
+  box-shadow: var(--soul-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s;
+}
+:root .artifacts-card:hover,
+:root .artifacts-card:focus-within {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px var(--ink-3),
+    var(--soul-shadow);
+  transform: translateY(-1px);
+}
+:root .artifacts-card-image,
+:root .artifacts-card-blank {
+  border-bottom-color: var(--hair);
+  background: var(--card-2);
+}
+
+/* Nod's "More assistants" teaser points to Nod's roadmap; Soul has its own Team tab. */
+.team-bots-card,
+.team-bots-expanded,
+.team-bots-rail {
+  display: none !important;
+}
