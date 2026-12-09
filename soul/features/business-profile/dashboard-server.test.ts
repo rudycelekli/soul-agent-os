@@ -110,6 +110,50 @@ databaseTest('without a saved row the default layout is returned', async ({ open
   assert.deepEqual(snapshot.layout, defaultLayout);
 });
 
+databaseTest(
+  'independent cards start while profile and approvals are pending',
+  async ({ pool }) => {
+    const order: string[] = [];
+    const delayed = async (name: string) => {
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      order.push(name);
+    };
+    const dashboard = createBusinessDashboard({
+      pool,
+      ownerId: 'parallel-reads',
+      profile: {
+        read: async () => {
+          await delayed('profile finished');
+          return { profile: profileWith(0), photos: [] };
+        },
+      },
+      sources: {
+        approvals: async () => {
+          await delayed('approvals finished');
+          return { pending: 0 };
+        },
+        openTasks: async () => {
+          order.push('tasks started');
+          return { open: 2, waiting: 1, doneLast7Days: 0 };
+        },
+        schedules: async () => ({ active: 0, next: null }),
+        spend: async () => ({ monthUsd: 0, limitUsd: null }),
+        activity: async () => [],
+        scheduleTitles: async () => [],
+      },
+    });
+    await dashboard.initialize();
+
+    const snapshot = await dashboard.read();
+
+    assert.equal(order[0], 'tasks started', order.join(', '));
+    assert.deepEqual(snapshot.widgets.open_tasks, {
+      ok: true,
+      data: { open: 2, waiting: 1, doneLast7Days: 0 },
+    });
+  },
+);
+
 databaseTest('saving stores the layout and a new revision', async ({ open }) => {
   const dashboard = await open('owner-a');
   const saved = await dashboard.save([{ id: 'month_spend', size: 'wide' }], 'owner', {

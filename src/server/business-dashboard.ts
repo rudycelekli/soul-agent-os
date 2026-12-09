@@ -98,8 +98,7 @@ export function createBusinessDashboard(options: {
     const has = (id: WidgetId) => present.has(id);
 
     const profileRead = attempt(() => profile.read());
-    const approvals = attempt(() => sources.approvals());
-    const [profileResult, approvalsResult] = await Promise.all([profileRead, approvals]);
+    const approvalsRead = attempt(() => sources.approvals());
 
     const widgets: Partial<Record<WidgetId, WidgetResult>> = {};
     const tasks: Promise<void>[] = [];
@@ -126,13 +125,18 @@ export function createBusinessDashboard(options: {
     if (has('automations'))
       tasks.push(
         attempt(async () => {
+          const profileResult = await profileRead;
           if (!profileResult.ok) throw new Error(profileResult.error);
           return automationsCard(profileResult.data.profile, await sources.scheduleTitles());
         }).then((result) => {
           widgets.automations = result;
         }),
       );
-    await Promise.all(tasks);
+    const [profileResult, approvalsResult] = await Promise.all([
+      profileRead,
+      approvalsRead,
+      Promise.all(tasks),
+    ]);
 
     if (has('pending_approvals')) widgets.pending_approvals = approvalsResult;
     if (has('profile_completeness'))
