@@ -38,11 +38,17 @@ if [ "${RELEASE:-0}" = "1" ]; then
   version=$(defaults read "$mount/Soul Agent OS.app/Contents/Info.plist" CFBundleShortVersionString)
   hdiutil detach -quiet "$mount"
   tag="v$version"
+  build="${SOUL_BUILD_ID:-$(git -C "$repo" rev-parse HEAD)}"
+  notes=$(mktemp)
+  cat "$repo/soul/public/release-notes.md" > "$notes"
+  printf '\n<!-- soul-build: %s -->\n' "$build" >> "$notes"
   if gh release view "$tag" -R "$public" >/dev/null 2>&1; then
     gh release upload "$tag" "$dmg" -R "$public" --clobber
+    gh release edit "$tag" -R "$public" --notes-file "$notes" --latest
   else
     gh release create "$tag" "$dmg" -R "$public" --title "Soul Agent OS $version" \
-      --notes-file "$repo/soul/public/release-notes.md"
+      --notes-file "$notes" --latest
   fi
+  rm -f "$notes"
   echo "Instalador publicado: https://github.com/$public/releases/tag/$tag"
 fi

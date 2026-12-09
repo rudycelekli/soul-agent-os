@@ -238,7 +238,9 @@ soul/sync.sh
 
 Si un día la actualización cambia algo justo donde va la marca, la sincronización se detiene, deja todo como estaba y GitHub te avisa por correo con el archivo que hay que revisar.
 
-**La app de Mac:** no se actualiza sola. Cuando haya una versión nueva, arma el instalador y publícalo:
+**La app de Mac:** el flujo [Soul release](../../actions/workflows/soul-release.yml) arma el instalador en un Mac de GitHub y lo publica como la última versión del repositorio público cada vez que cambia `main` (después de Soul sync o de un merge que toque `soul/`). Así el enlace `releases/latest/download/soul-agent-os-arm64.dmg` de la web y del README siempre baja la versión más nueva. Si `main` no cambió desde la última publicación, no hace nada. Necesita el secreto `SOUL_PUBLIC_TOKEN`: un token de GitHub con permiso de escritura en **Contents** sobre `nachodev10/soul-agent`.
+
+La app instalada no se actualiza sola: quien ya la tiene debe bajar el instalador otra vez. Para publicar a mano desde tu Mac:
 
 ```bash
 INSTALL=0 soul/build-mac.sh
