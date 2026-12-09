@@ -498,8 +498,8 @@ test('quit fences engine start and closes the engine, then the computer, then th
     let started;
     if (scenario === 'running') await lifecycle.start();
     else if (scenario === 'database opening')
-      started = assert.rejects(lifecycle.start(), /Nod is closing/);
-    else started = assert.rejects(lifecycle.warmup(), /Nod is closing/);
+      started = assert.rejects(lifecycle.start(), /Soul is closing/);
+    else started = assert.rejects(lifecycle.warmup(), /Soul is closing/);
     await new Promise(setImmediate);
     const closing = lifecycle.close();
     assert.equal(closing, lifecycle.close());
@@ -525,7 +525,7 @@ test('quit fences engine start and closes the engine, then the computer, then th
         ],
       }[scenario],
     );
-    assert.throws(() => lifecycle.start(), /Nod is closing/);
+    assert.throws(() => lifecycle.start(), /Soul is closing/);
   }
 });
 
@@ -1879,7 +1879,7 @@ test('a first Windows setup without disk space offers another folder and retries
     const event = { sender: window.webContents, senderFrame: window.webContents.mainFrame };
     const choose = f.handlers.get('nod:runtime:choose-folder');
     chosen = join(f.profileRoot, 'synthetic-inside');
-    await assert.rejects(choose(event), /outside Nod/);
+    await assert.rejects(choose(event), /outside Soul/);
     assert.equal(await f.storage.store.computerDirectory(), undefined);
     assert.equal(attempts, 1);
     chosen = join(dirname(f.profileRoot), 'synthetic-other-drive');
@@ -4308,7 +4308,7 @@ test('quit requests install once, skip installer conflicts, and still close afte
         assert.match(options.detail, /Synthetic PowerShell launch failure/);
         assert.deepEqual(Array.from(options.buttons), [
           'Retry installation',
-          'Download Nod',
+          'Download Soul',
           'Quit without updating',
         ]);
         return { response: 2 };
@@ -5591,7 +5591,7 @@ test(
     const { createSystemAwake } = await import('../main/system-awake.mjs');
     const failures = [];
     const helper = createSystemAwake({ onFailure: (reason) => failures.push(reason) });
-    const reason = 'Nod is keeping this computer awake for its work and schedules';
+    const reason = 'Soul is keeping this computer awake for its work and schedules';
     const listed = async () => {
       const { stdout } = await promisify(execFile)('powercfg.exe', ['/requests']);
       const system = /SYSTEM:\r?\n([\s\S]*?)(?:\r?\n\r?\n|$)/.exec(stdout)?.[1] ?? '';
@@ -8220,7 +8220,7 @@ test('disposing a Flatpak updater rejects a stalled connection attempt instead o
   const checking = updater.check();
   await new Promise(setImmediate);
   await updater.dispose();
-  await assert.rejects(checking, /Nod is closing/);
+  await assert.rejects(checking, /Soul is closing/);
 });
 
 test('a Flatpak update that finds nothing to install succeeds only when the deployed commit already matches the candidate', async () => {
@@ -9123,7 +9123,7 @@ test('ShipIt waiting promotes a confirmed request and checks current work after 
       installerRunning: async () => active,
       quitAndInstall: () => installs++,
       prompt: (options) => {
-        assert.equal(options.message, 'Nod is still working.');
+        assert.equal(options.message, 'Soul is still working.');
         events.push('work question');
         return { response: 1 };
       },
@@ -9268,7 +9268,7 @@ test('ShipIt waiting preserves staged restart intent through later state changes
           installerRunning: async () => active,
           quitAndInstall: () => installs++,
           prompt: (options) => {
-            assert.equal(options.message, 'Nod is still working.');
+            assert.equal(options.message, 'Soul is still working.');
             events.push('work question');
             return { response: 1 };
           },
@@ -10674,14 +10674,14 @@ test('a failed browser open keeps an explicit retry and lets a stopped app quit'
         exits++;
       },
       prompt: (options) => {
-        if (options.message === 'Nod could not open the download page.') {
+        if (options.message === 'Soul could not open the download page.') {
           openingPrompts++;
           assert.match(options.detail, /EACCES/);
           assert.match(
             options.detail,
             /https:\/\/nod\.n8n\.io\/docs\/get-started\/install-desktop\//,
           );
-          assert.equal(options.buttons[1], stopped ? 'Quit Nod' : 'Not now');
+          assert.equal(options.buttons[1], stopped ? 'Quit Soul' : 'Not now');
           return { response: openingPrompts === 1 ? 0 : 1 };
         }
         return { response: 1 };
@@ -10795,7 +10795,7 @@ test('the update notice shows failure recovery and keeps newer status after a la
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.match(document.body.textContent, /failure has changed/);
   view.flushSync(() => listener({ ...failed, failure: { ...failed.failure, dismissed: true } }));
-  assert.match(document.body.textContent, /Nod 0.5.1 is ready/);
+  assert.match(document.body.textContent, /Soul 0.5.1 is ready/);
   assert.equal(document.body.textContent.includes('failure has changed'), false);
   view.flushSync(() => listener({ phase: 'ready', checking: false, readyVersion: '0.5.2' }));
   assert.equal(document.body.textContent.includes('failure has changed'), false);
@@ -10803,9 +10803,9 @@ test('the update notice shows failure recovery and keeps newer status after a la
   view.flushSync(() => button('Dismiss').click());
   assert.deepEqual(dismissals, [1, 2]);
   view.flushSync(() => listener({ ...failed, failure: { ...failed.failure, dismissed: true } }));
-  assert.match(document.body.textContent, /Nod 0.5.1 is ready/);
+  assert.match(document.body.textContent, /Soul 0.5.1 is ready/);
   view.flushSync(() => listener({ phase: 'ready', checking: false, readyVersion: '0.5.2' }));
-  assert.match(document.body.textContent, /Nod 0.5.2 is ready/);
+  assert.match(document.body.textContent, /Soul 0.5.2 is ready/);
   assert.equal(document.body.textContent.includes('failure has changed'), false);
   assert.equal(button('Restart to update').disabled, false);
   view.flushSync(() => button('Later').click());
@@ -13702,7 +13702,7 @@ test('runtime wake monitor tolerates a transient thaw failure and recovers an un
   assert.equal(recoveries, 1);
   assert.deepEqual(reported, []);
 
-  const stopFailure = new Error('The previous Nod process has not stopped.');
+  const stopFailure = new Error('The previous Soul process has not stopped.');
   recoveryError = stopFailure;
   outcomes = [new Error('ETIMEDOUT'), new Error('ETIMEDOUT')];
   powerMonitor.emit('resume');

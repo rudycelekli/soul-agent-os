@@ -24,6 +24,7 @@ import {
 } from './telegram.ts';
 import { modelServiceError } from '../model-error.ts';
 import { errorCode } from '../../shared/error-code.ts';
+import { genericReply, teamInbound } from '../../shared/business-governance.ts';
 import { shorten } from '../../shared/text.ts';
 import { telegramText, whatsappText } from './format.ts';
 import { contactCards, sharedLocation } from '../../shared/channel-content.ts';
@@ -212,6 +213,10 @@ class Telegram extends TelegramAdapter {
 
   replyParameters(replyToMessageId: string | undefined, chatId: string) {
     return this.buildReplyParameters(replyToMessageId, chatId);
+  }
+
+  plain(chatId: string, text: string) {
+    return this.telegramFetch('sendMessage', { chat_id: chatId, text });
   }
 
   typing(threadId: string, signal?: AbortSignal) {
@@ -500,6 +505,15 @@ export function createChatSdkTransport(
       ? { supportsAttachments: true, replyWindowMs: 86400000, presenceMs: 20000 }
       : { supportsAttachments: true, presenceMs: 3000 }),
   }));
+  const strangerReplies = new Map<number, number>();
+  function answerTelegramStranger(chatId: number) {
+    const now = Date.now();
+    if (!telegram || now - (strangerReplies.get(chatId) ?? 0) < 86_400_000) return;
+    strangerReplies.set(chatId, now);
+    while (strangerReplies.size > 1000)
+      strangerReplies.delete(strangerReplies.keys().next().value!);
+    void telegram.plain(String(chatId), genericReply).catch(() => {});
+  }
   const error = (status: number, message: string): MessagingWebhookResult => ({
     status,
     body: { error: message },
@@ -554,9 +568,9 @@ export function createChatSdkTransport(
       text: {
         recorded: 'Answer recorded.',
         answered: 'This was already answered.',
-        expired: 'This request expired. Ask Nod again if you still want it.',
+        expired: 'This request expired. Ask Soul again if you still want it.',
         unavailable: 'No answer was recorded for this tap.',
-        retry: 'Nod is still processing this chat. Try tapping again.',
+        retry: 'Soul is still processing this chat. Try tapping again.',
       }[result],
     }).catch(() => {
       throw new MessagingConnectionError('Telegram could not acknowledge the approval tap.');
@@ -937,8 +951,19 @@ export function createChatSdkTransport(
         );
         if (pairing) return { ...accepted(), pairing };
         if (String(parsed.data.from.id) !== env.TELEGRAM_ALLOWED_USER_ID) {
-          dropped('telegram', 'unknown_sender');
-          return accepted();
+          // Team members can write to the bot too. Anyone else gets no answer, or only the fixed reply when the owner restricted Soul to the team.
+          const team = env.TELEGRAM_ALLOWED_USER_ID
+            ? await teamInbound({
+                channel: 'telegram',
+                id: String(parsed.data.from.id),
+                ...(parsed.data.from.username ? { username: parsed.data.from.username } : {}),
+              }).catch(() => undefined)
+            : undefined;
+          if (team?.policy !== 'converse') {
+            if (team?.policy === 'generic') answerTelegramStranger(parsed.data.chat.id);
+            dropped('telegram', 'unknown_sender');
+            return accepted();
+          }
         }
         const attachments = telegramAttachments(parsed.data, env.TELEGRAM_BOT_TOKEN!, mediaRequest);
         const text = parsed.data.text || parsed.data.caption || '';

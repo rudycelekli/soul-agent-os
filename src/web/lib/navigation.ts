@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import {
   Blocks,
   CalendarClock,
@@ -7,15 +8,17 @@ import {
   Send,
   Vault,
 } from '../components/icons';
+import { Building2 } from 'lucide-react';
 
 export const sidebarItems = [
   { path: '/', label: 'Chat', key: '1', icon: MessageCircle },
   { path: '/artifacts', label: 'Artifacts', key: '7', icon: FileText },
-  { path: '/tasks', label: 'Scheduled', key: '2', icon: CalendarClock },
-  { path: '/apps', label: 'Apps', key: '3', icon: Blocks },
-  { path: '/channels', label: 'Channels', key: '4', icon: Send },
-  { path: '/usage', label: 'Usage', key: '5', icon: Gauge },
-  { path: '/vault', label: 'Vault', key: '6', icon: Vault },
+  { path: '/business', label: 'Business', key: '2', icon: Building2 },
+  { path: '/tasks', label: t('Scheduled'), key: '3', icon: CalendarClock },
+  { path: '/apps', label: 'Apps', key: '4', icon: Blocks },
+  { path: '/channels', label: t('Channels'), key: '5', icon: Send },
+  { path: '/usage', label: t('Usage'), key: '6', icon: Gauge },
+  { path: '/vault', label: t('Vault'), key: '7', icon: Vault },
 ] as const;
 
 type NavigationGuard = (path: string, proceed: () => void) => boolean;

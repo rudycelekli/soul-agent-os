@@ -68,7 +68,7 @@ const imageBytes = (5 * 1024 * 1024 * 3) / 4;
 const invalidToolCall =
   /^(?:Validation failed for tool |Invalid (?:arguments for tool |[\w ]+ (?:input[.:]|arguments(?: at|[.:])))|Tool \S+ not found)/;
 const repeatedToolFailure =
-  /^(?:This source (?:failed during this check|check has reached its read limit)|Nod could not confirm it was still on the page and control it checked|(?:This connected|The selected) account changed\.|The trust check couldn|The action review model is unavailable|Nod could not write an accurate confirmation|The workspace command did not run)/;
+  /^(?:This source (?:failed during this check|check has reached its read limit)|Soul could not confirm it was still on the page and control it checked|(?:This connected|The selected) account changed\.|The trust check couldn|The action review model is unavailable|Soul could not write an accurate confirmation|The workspace command did not run)/;
 function toolProgress() {
   const failures = new Map<string, { count: number; error: string }>();
   const failed = () => [...failures].find(([, failure]) => failure.count >= 5);
@@ -153,6 +153,7 @@ const parentTools = new Set([
 ]);
 const parallelTools = new Set([
   'nod',
+  'business',
   'flights',
   'delegate',
   'share_file',
@@ -168,6 +169,7 @@ const orderedTools = new Set([
   'computer',
   'memory',
   'nod',
+  'business',
   'skills',
   'read_source',
   'proactive_issue',
@@ -273,7 +275,7 @@ function withFolders(session: WorkspaceSession, path: string, folders: string[])
       .then((result) => {
         if (result.exitCode)
           throw new Error(
-            `Nod could not create the working folders for this work (exit code ${result.exitCode}).`,
+            `Soul could not create the working folders for this work (exit code ${result.exitCode}).`,
           );
       })
       .catch((error) => {
@@ -728,7 +730,7 @@ export function createAgentRuntime(dependencies: {
         ) {
           if (source === execution) checkInBlocked = true;
           throw new Error(
-            `This work has passed the ${dollars(context.checkIn!.budgetUsd)} check-in since the owner's last message.${checkInPlan >= 0.005 ? ' Some of it is ChatGPT plan usage counted at API prices, which costs the owner nothing extra; write {plan} where you state that part.' : ''} Do no more work now. Call ask_user to state the cost and what continuing would do, then ask whether to keep going. Write {spent} exactly where the question states what this work has used; Nod puts in the current amount when it asks. Follow the shared reporting rules for any result you include.`,
+            `This work has passed the ${dollars(context.checkIn!.budgetUsd)} check-in since the owner's last message.${checkInPlan >= 0.005 ? ' Some of it is ChatGPT plan usage counted at API prices, which costs the owner nothing extra; write {plan} where you state that part.' : ''} Do no more work now. Call ask_user to state the cost and what continuing would do, then ask whether to keep going. Write {spent} exactly where the question states what this work has used; Soul puts in the current amount when it asks. Follow the shared reporting rules for any result you include.`,
           );
         }
         const id = randomUUID();
@@ -803,7 +805,7 @@ export function createAgentRuntime(dependencies: {
             );
           if (scheduledReadFailure && reply?.intent === 'final' && !reply.scheduleCompleted)
             throw new Error(
-              'A connection service refusal blocked this scheduled run. Send a final result only with scheduleCompleted true after another tool fulfilled the schedule. Otherwise end without a final reply: Nod reports the failure to the owner.',
+              'A connection service refusal blocked this scheduled run. Send a final result only with scheduleCompleted true after another tool fulfilled the schedule. Otherwise end without a final reply: Soul reports the failure to the owner.',
             );
           const output = await untilAborted(nestedCalls.run(nested, execute), signal);
           signal.throwIfAborted();
@@ -928,7 +930,7 @@ export function createAgentRuntime(dependencies: {
           if (!signal.aborted && error instanceof ScheduledAppReadError) {
             scheduledReadFailure ??= failure;
             throw new Error(
-              `${failure}\nContinue with any available fallback. If you fulfill the schedule another way, use send_message with intent "final" and scheduleCompleted true. Use empty text if no reply is needed. If this refusal still prevents completion, end without a final reply: Nod marks the run failed, tells the owner why, and does not retry it.`,
+              `${failure}\nContinue with any available fallback. If you fulfill the schedule another way, use send_message with intent "final" and scheduleCompleted true. Use empty text if no reply is needed. If this refusal still prevents completion, end without a final reply: Soul marks the run failed, tells the owner why, and does not retry it.`,
             );
           }
           if (

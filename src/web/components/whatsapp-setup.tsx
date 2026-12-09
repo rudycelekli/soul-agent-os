@@ -10,7 +10,7 @@ export type WhatsAppSetupStep = 'start' | 'link' | 'linked' | 'hello' | 'done' |
 const linking = { title: 'Connect WhatsApp', description: 'Step 1 of 2 · Link your WhatsApp' };
 const linked = {
   title: 'WhatsApp is linked',
-  description: 'Keep Nod running to receive messages.',
+  description: 'Keep Soul running to receive messages.',
 };
 export const whatsappSetupHeading: Record<
   WhatsAppSetupStep,
@@ -19,9 +19,9 @@ export const whatsappSetupHeading: Record<
   start: linking,
   link: linking,
   linked: linking,
-  hello: { title: 'WhatsApp is linked', description: 'Step 2 of 2 · Say hi to Nod' },
+  hello: { title: 'WhatsApp is linked', description: 'Step 2 of 2 · Say hi to Soul' },
   done: linked,
-  reconnect: { title: 'WhatsApp', description: 'Keep Nod running to receive messages.' },
+  reconnect: { title: 'WhatsApp', description: 'Keep Soul running to receive messages.' },
 };
 
 function Viewfinder({ done, children }: { done: boolean; children: ReactNode }) {
@@ -266,7 +266,7 @@ export function WhatsAppSetup({
       <span>
         {step === 'done' && (
           <>
-            Nod’s number
+            Soul’s number
             <br />
             <strong>{accountHandle}</strong> · {accountName}
           </>
@@ -294,11 +294,11 @@ export function WhatsAppSetup({
           }}
         >
           <p>
-            <strong>How it works.</strong> Nod links to your WhatsApp the way WhatsApp Web does. You
-            then chat with Nod in <strong>Message yourself</strong>, the chat with your own number.
+            <strong>How it works.</strong> Soul links to your WhatsApp the way WhatsApp Web does. You
+            then chat with Soul in <strong>Message yourself</strong>, the chat with your own number.
           </p>
           <p>
-            <strong>Good to know.</strong> Your phone won’t notify you when Nod replies there. If
+            <strong>Good to know.</strong> Your phone won’t notify you when Soul replies there. If
             you want notifications, link a second number instead.
           </p>
           <label className="channel-policy whatsapp-consent">
@@ -372,7 +372,7 @@ export function WhatsAppSetup({
                   size={128}
                   marginSize={0}
                   level="M"
-                  title="Link WhatsApp to Nod"
+                  title="Link WhatsApp to Soul"
                 />
               ) : (
                 <LoaderCircle className="whatsapp-spinner" size={28} aria-hidden="true" />
@@ -415,7 +415,7 @@ export function WhatsAppSetup({
           {step === 'hello' && (
             <div className="whatsapp-number">
               <span>
-                <strong>Nod’s number:</strong> {accountHandle} · {accountName}
+                <strong>Soul’s number:</strong> {accountHandle} · {accountName}
               </span>
               {onPhone && !pairing && (
                 <span>
@@ -432,10 +432,10 @@ export function WhatsAppSetup({
               {step === 'hello'
                 ? pairing
                   ? 'Pair your phone'
-                  : 'Now say hi to Nod'
+                  : 'Now say hi to Soul'
                 : paired
                   ? 'Your phone is paired'
-                  : 'Nod got your message'}
+                  : 'Soul got your message'}
             </h3>
             <Viewfinder done={step === 'done'}>
               {(pairing ? phoneUrl : chatUrl) ? (
@@ -445,7 +445,7 @@ export function WhatsAppSetup({
                   size={128}
                   marginSize={0}
                   level="H"
-                  title={pairing ? 'Pair your phone with Nod' : 'Open your Nod chat in WhatsApp'}
+                  title={pairing ? 'Pair your phone with Soul' : 'Open your Soul chat in WhatsApp'}
                   imageSettings={{ src: '/favicon.svg', height: 32, width: 32, excavate: true }}
                 />
               ) : (
@@ -455,12 +455,12 @@ export function WhatsAppSetup({
             {step === 'done' ? (
               paired ? (
                 <p>
-                  Nod replies from <strong>{accountHandle}</strong>, so you get notifications like
+                  Soul replies from <strong>{accountHandle}</strong>, so you get notifications like
                   any other chat.
                 </p>
               ) : (
                 <p>
-                  You’re all set. Keep chatting with Nod in <strong>Message yourself</strong>.
+                  You’re all set. Keep chatting with Soul in <strong>Message yourself</strong>.
                 </p>
               )
             ) : (
@@ -475,7 +475,7 @@ export function WhatsAppSetup({
                   </li>
                   <li>
                     <span>3</span>
-                    {pairing ? 'Chat with Nod' : 'Send “hi”'}
+                    {pairing ? 'Chat with Soul' : 'Send “hi”'}
                   </li>
                 </ol>
                 {pairingExpired ? (
@@ -571,7 +571,7 @@ export function WhatsAppSetup({
           ) : (
             <Waiting>
               {state === 'disconnected'
-                ? (link?.error ?? 'WhatsApp is disconnected. Nod is trying to connect again.')
+                ? (link?.error ?? 'WhatsApp is disconnected. Soul is trying to connect again.')
                 : 'Connecting to WhatsApp…'}
             </Waiting>
           )}

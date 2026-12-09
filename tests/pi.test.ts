@@ -190,10 +190,26 @@ test('models and routers complete tool discovery inside the endpoint context', a
       const bodies: Record<string, any>[] = [];
       const requestBudgets: number[] = [];
       let selectedOutput = 0;
-      const documentation =
-        id === 'fixture-docs-small'
-          ? createDocumentation(join(process.cwd(), 'docs/src/content/docs'))
-          : undefined;
+      let documentation: ReturnType<typeof createDocumentation> | undefined;
+      if (id === 'fixture-docs-small') {
+        // A tiny synthetic docs tree keeps this fixture independent of how large the real docs grow.
+        const docs = await mkdtemp(join(tmpdir(), 'nod-small-docs-'));
+        test.after(() => rm(docs, { recursive: true, force: true }));
+        await mkdir(join(docs, 'integrations'), { recursive: true });
+        await writeFile(
+          join(docs, 'index.md'),
+          '---\ntitle: Synthetic overview\n---\n\nSynthetic overview of the assistant.\n',
+        );
+        await writeFile(
+          join(docs, 'integrations/composio.md'),
+          '---\ntitle: Composio\n---\n\n## Composio zero data retention\n\nComposio zero data retention keeps synthetic app data out of stored logs.\n',
+        );
+        await writeFile(
+          join(docs, 'integrations/channels.md'),
+          '---\ntitle: Channels\n---\n\nSynthetic note about chat channels.\n',
+        );
+        documentation = createDocumentation(docs);
+      }
       const docsSection = (await documentation?.search('Composio zero data retention'))?.[0];
       assert.ok(!documentation || docsSection);
       const calls =
@@ -953,7 +969,7 @@ test('an oversized result keeps an inline preview while the workspace is unavail
   assert.match(saved.message, /unavailable/);
 });
 
-test('send_message shows the card schema only to models that need it and leaves card checks to Nod', async (t) => {
+test('send_message shows the card schema only to models that need it and leaves card checks to Soul', async (t) => {
   const { workspace } = await hostSandbox(t);
   const { toolDefinitions } = await import('../src/runtime/tools.ts');
   const { writesCardsUnaided } = await import('../src/shared/models.ts');
@@ -2515,7 +2531,7 @@ test('Pi runs independent public web reads together through the tool guard', asy
   }
 });
 
-test('Pi sessions use native tools on the sandbox workspace plus Nod tools', async () => {
+test('Pi sessions use native tools on the sandbox workspace plus Soul tools', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nod-pi-native-'));
   const { workspace, scripts } = recordingWorkspace();
   const ran: string[] = [];
@@ -15453,7 +15469,7 @@ if (args[0] === 'auth' && args[1] === 'login') {
   process.exit(0);
 }
 if (process.env.ANTHROPIC_API_KEY) { console.error('ANTHROPIC_API_KEY leaked into the Claude Code child'); process.exit(3); }
-if (process.env.NOD_VAULT_KEY || process.env.DATABASE_URL || process.env.OPENAI_API_KEY) { console.error('Nod secrets leaked into the Claude Code child'); process.exit(3); }
+if (process.env.NOD_VAULT_KEY || process.env.DATABASE_URL || process.env.OPENAI_API_KEY) { console.error('Soul secrets leaked into the Claude Code child'); process.exit(3); }
 if (process.env.CLAUDE_CODE_ENTRYPOINT !== 'nod') { console.error('missing nod entrypoint'); process.exit(3); }
 const helper = JSON.parse(flag('--mcp-config') || '{}').mcpServers?.nod;
 if (helper && helper.env?.ELECTRON_RUN_AS_NODE !== '1') { console.error('the tool helper would not start as Node in the desktop app'); process.exit(3); }
@@ -15674,7 +15690,7 @@ test(
     const first = await runtime
       .streamSimple(
         model,
-        { systemPrompt: 'You are Nod.', tools: [tool], messages: [user] },
+        { systemPrompt: 'You are Soul.', tools: [tool], messages: [user] },
         { fetch: transport, maxRetries: 0, reasoning: 'medium' },
       )
       .result();
@@ -15700,7 +15716,7 @@ test(
     const second = await runtime
       .streamSimple(
         model,
-        { systemPrompt: 'You are Nod.', tools: [tool], messages: [user, first, toolResult] },
+        { systemPrompt: 'You are Soul.', tools: [tool], messages: [user, first, toolResult] },
         { fetch: transport, maxRetries: 0, reasoning: 'medium' },
       )
       .result();
@@ -15724,7 +15740,7 @@ test(
       .streamSimple(
         model,
         {
-          systemPrompt: 'You are Nod.',
+          systemPrompt: 'You are Soul.',
           messages: [
             { role: 'user', content: [{ type: 'text', text: 'Again' }], timestamp: Date.now() },
           ],
@@ -15738,7 +15754,7 @@ test(
       .streamSimple(
         model,
         {
-          systemPrompt: 'You are Nod.',
+          systemPrompt: 'You are Soul.',
           tools: [tool],
           messages: [
             user,
@@ -15852,7 +15868,7 @@ test(
     const body = JSON.stringify({
       model: 'claude-sonnet-5-5',
       max_tokens: 64,
-      system: [{ type: 'text', text: 'You are Nod.' }],
+      system: [{ type: 'text', text: 'You are Soul.' }],
       messages: [{ role: 'user', content: [{ type: 'text', text: 'Hi' }] }],
     });
     const call = (signal?: AbortSignal) =>
@@ -15915,7 +15931,7 @@ test(
     const body = JSON.stringify({
       model: 'claude-sonnet-5-5',
       max_tokens: 64,
-      system: [{ type: 'text', text: 'You are Nod.' }],
+      system: [{ type: 'text', text: 'You are Soul.' }],
       messages: [{ role: 'user', content: [{ type: 'text', text: 'Hi' }] }],
     });
     const stalled = await transport('https://api.anthropic.com/v1/messages', {
@@ -15967,7 +15983,7 @@ test(
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
         max_tokens: 64,
-        system: [{ type: 'text', text: 'You are Nod.' }],
+        system: [{ type: 'text', text: 'You are Soul.' }],
         messages: [{ role: 'user', content: [{ type: 'text', text: 'Hi' }] }],
       }),
     });
@@ -16021,7 +16037,7 @@ test(
         body: JSON.stringify({
           model: 'claude-sonnet-5-5',
           max_tokens: 64,
-          system: [{ type: 'text', text: 'You are Nod.' }],
+          system: [{ type: 'text', text: 'You are Soul.' }],
           messages: [{ role: 'user', content: [{ type: 'text', text: 'Hi' }] }],
         }),
       }),

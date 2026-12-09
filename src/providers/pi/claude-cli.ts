@@ -490,7 +490,7 @@ process.stdin.on('data', (chunk) => {
     let result = {};
     if (row.method === 'initialize') result = { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'nod-inert', version: '1' } };
     else if (row.method === 'tools/list') result = { tools };
-    else if (row.method === 'tools/call') result = { isError: true, content: [{ type: 'text', text: 'Denied: Nod executes its own tools.' }] };
+    else if (row.method === 'tools/call') result = { isError: true, content: [{ type: 'text', text: 'Denied: Soul executes its own tools.' }] };
     if ('id' in row) process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: row.id, result }) + '\\n');
   }
 });

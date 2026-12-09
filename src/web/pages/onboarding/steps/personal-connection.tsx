@@ -1,3 +1,4 @@
+import { t } from '../../../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { Configuration, Connection } from '../../../../shared/contracts';
 import {
@@ -100,9 +101,11 @@ export function PersonalConnection({
   const unavailable = loading
     ? ''
     : !configuration.data || !apps.data
-      ? 'Couldn’t check your app connections.'
+      ? t('Couldn’t check your app connections.')
       : !configuration.data.integrationsReady
-        ? `${kind === 'email' ? 'Email' : 'Calendar'} connections aren’t available right now.`
+        ? kind === 'email'
+          ? t('Email connections aren’t available right now.')
+          : t('Calendar connections aren’t available right now.')
         : '';
   const canConnect = (slug: PersonalProvider) => {
     const entry = providers.find((item) => item.slug === slug)!;
@@ -235,7 +238,7 @@ export function PersonalConnection({
                     <span data-analytics-private>{(account ?? reconnect)?.accountEmail}</span>
                   ),
                   !account && reconnect && connectionIssue(reconnect),
-                  !loading && !service && !unavailable && 'Unavailable right now',
+                  !loading && !service && !unavailable && t('Unavailable right now'),
                 ].filter(Boolean)}
                 error={provider === slug ? signInIssue(signIn) || error : ''}
                 actions={
@@ -258,20 +261,20 @@ export function PersonalConnection({
                         setManageService(slug);
                       }}
                     >
-                      Manage
+                      {t('Manage')}
                     </Button>
                   ) : (
                     <Button
                       variant="secondary"
                       size="sm"
-                      aria-label={`${reconnect ? 'Reconnect' : 'Connect'} ${name}${reconnect ? '' : ' via Composio'}`}
+                      aria-label={`${reconnect ? t('Reconnect') : t('Connect')} ${name}${reconnect ? '' : t(' via Composio')}`}
                       disabled={!canConnect(slug) || Boolean(pending)}
                       onClick={() => connect(slug)}
                     >
                       {error && provider === slug ? (
-                        'Try again'
+                        t('Try again')
                       ) : reconnect ? (
-                        'Reconnect'
+                        t('Reconnect')
                       ) : (
                         <>
                           <ComposioMark />
@@ -287,14 +290,15 @@ export function PersonalConnection({
                     className="ob-personal-retry"
                     key={connection.connectionId ?? connection.accountId}
                   >
-                    <p>Disconnection wasn’t confirmed.</p>
+                    <p>{t('Disconnection wasn’t confirmed.')}</p>
                     <Button
                       variant="ghost"
                       size="sm"
                       disabled={Boolean(recovering || pending || !connection.connectionId)}
                       onClick={() => void retryDisconnection(connection)}
                     >
-                      {recovering === connection.connectionId ? 'Checking…' : 'Retry disconnection'}
+                      {recovering === connection.connectionId ? t('Checking…')
+                        : t('Retry disconnection')}
                     </Button>
                   </div>
                 ))}
@@ -307,7 +311,7 @@ export function PersonalConnection({
           <div className="ob-personal-retry">
             <p className="ob-personal-muted">{unavailable}</p>
             <Button variant="ghost" size="sm" disabled={reloading} onClick={() => void reload()}>
-              Try again
+              {t('Try again')}
             </Button>
           </div>
         )}
@@ -321,7 +325,7 @@ export function PersonalConnection({
         show={revealed >= 3}
         onBack={onBack}
         onNext={onNext}
-        skipLabel={`Continue without ${kind}`}
+        skipLabel={kind === 'email' ? t('Continue without email') : t('Continue without calendar')}
         onSkip={
           connected
             ? undefined

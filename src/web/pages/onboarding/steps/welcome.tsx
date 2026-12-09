@@ -1,3 +1,4 @@
+import { t } from '../../../lib/i18n';
 import { useEffect, type CSSProperties } from 'react';
 import { DataSharing } from '../../../components/data-sharing';
 import { LockKeyhole, MousePointerClick, ShieldCheck, Sparkles } from '../../../components/icons';
@@ -12,23 +13,28 @@ function differentiators(local: boolean) {
   return [
     {
       icon: MousePointerClick,
-      title: 'Gets tasks done',
-      text: 'Nod uses your apps and its own browser to complete tasks.',
+      title: t('Gets tasks done'),
+      text: t('Soul uses your apps and its own browser to complete tasks.'),
     },
     {
       icon: Sparkles,
-      title: 'Works proactively',
-      text: `Turn on automatic preparation in ${appPages['/settings/notifications']} to get useful work from app changes, within a monthly allowance.`,
+      title: t('Works proactively'),
+      text: t(
+        'Turn on automatic preparation in {page} to get useful work from app changes, within a monthly allowance.',
+        { page: t(appPages['/settings/notifications']) },
+      ),
     },
     {
       icon: LockKeyhole,
-      title: `Runs on your ${local ? 'computer' : 'server'}`,
-      text: 'Nod works in a private workspace. Sign in with your AI provider or use your own key.',
+      title: local ? t('Runs on your computer') : t('Runs on your server'),
+      text: t(
+        'Soul works in a private workspace. Sign in with your AI provider or use your own key.',
+      ),
     },
     {
       icon: ShieldCheck,
-      title: 'Keeps you in control',
-      text: 'Nod asks you before taking potentially dangerous actions.',
+      title: t('Keeps you in control'),
+      text: t('Soul asks you before taking potentially dangerous actions.'),
     },
   ];
 }
@@ -37,7 +43,7 @@ export function Welcome({
   onNext,
   usageShared,
   traces,
-  actionLabel = 'Get started',
+  actionLabel = t('Get started'),
   local = desktopRuntimeAvailable() ||
     ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname),
   note = true,
@@ -56,11 +62,11 @@ export function Welcome({
   return (
     <section className="ob-step ob-welcome">
       <div className="ob-welcome-content">
-        <h1 className="ob-welcome-wordmark" aria-label="Nod">
+        <h1 className="ob-welcome-wordmark" aria-label="Soul">
           <NodGlyph size={48} mode="bounce" className="ob-welcome-mark" />
-          <span aria-hidden="true">Nod</span>
+          <span aria-hidden="true"><span className="soul-wordmark">soul<em>agent os</em></span></span>
         </h1>
-        <p className="ob-welcome-copy">An assistant that takes work off your plate.</p>
+        <p className="ob-welcome-copy">{t('An assistant that takes work off your plate.')}</p>
         <ul className="ob-welcome-points">
           {differentiators(local).map(({ icon: Icon, title, text }, index) => (
             <li
@@ -80,7 +86,7 @@ export function Welcome({
         </ul>
         {usageShared && (
           <p className="ob-welcome-usage">
-            Please keep usage data on so the Nod team can see where I get stuck.
+            {t('Please keep usage data on so the Soul team can see where I get stuck.')}
             <br />
             <DataSharing className="ob-link" usage traces={traces?.enabled} />
           </p>
@@ -95,14 +101,14 @@ export function Welcome({
 export function WelcomeNote() {
   return (
     <p className="ob-welcome-note">
-      This is a preview version of Nod, developed by n8n
+      {t('This is a preview version of Soul Agent OS')}
       <br />
       <a className="ob-link" href={legalLinks.terms} target="_blank" rel="noreferrer">
-        Terms of Use
+        {t('Terms of Use')}
       </a>
       {' · '}
       <a className="ob-link" href={legalLinks.privacy} target="_blank" rel="noreferrer">
-        Privacy policy
+        {t('Privacy policy')}
       </a>
     </p>
   );

@@ -677,7 +677,7 @@ test('an uncertain command is stopped once and the workspace keeps working', asy
   }
 });
 
-test('a command Nod stops at its output limit names the limit, and a Stop stays cancelled', async () => {
+test('a command Soul stops at its output limit names the limit, and a Stop stays cancelled', async () => {
   const docker = fakeDocker(async () => ({ code: 0 }));
   try {
     const flooding = docker.session.exec('flood');
@@ -884,7 +884,7 @@ test('the workspace stays fenced when a live process cannot be read', async () =
   });
   const first = execute(docker.session, 'first');
   const reason =
-    /did not stop safely: .*Nod could not confirm that its processes stopped: Nod could not read process 4242: \[Errno 21\] Is a directory: .*\. Restart Nod before continuing\./;
+    /did not stop safely: .*Soul could not confirm that its processes stopped: Soul could not read process 4242: \[Errno 21\] Is a directory: .*\. Restart Soul before continuing\./;
   try {
     docker.launches[0]!.child.emit('close', 137);
     await assert.rejects(first, reason);
@@ -1359,7 +1359,7 @@ test('local file rules match each platform', () => {
   assert.equal(linux.privatePath('/home/ada/nod/.local/keys'), true);
   assert.equal(linux.holdsData('/home/ada/nod'), true);
   for (const suffix of ['flatpak', 'flatpakref', 'flatpakrepo'])
-    assert.equal(linux.executable(`/home/ada/Downloads/Nod.${suffix}`, 0o644), true);
+    assert.equal(linux.executable(`/home/ada/Downloads/Soul.${suffix}`, 0o644), true);
   assert.equal(linux.executable('/home/ada/Downloads/notes.txt', 0o644), false);
 });
 
@@ -2256,7 +2256,7 @@ test('local files stay in home, skip secrets and kept-out folders, and never ove
   }
 });
 
-test('computer use refuses blocked apps, keeps browsers view-only and acts only on refs Nod showed', async () => {
+test('computer use refuses blocked apps, keeps browsers view-only and acts only on refs Soul showed', async () => {
   for (const bundle of [
     'com.apple.Terminal',
     'com.googlecode.iterm2',
@@ -2279,6 +2279,8 @@ test('computer use refuses blocked apps, keeps browsers view-only and acts only 
     'org.gnome.Nautilus.desktop',
     'gnome-control-center',
     'io.n8n.Nod',
+    'os.soulagent.desktop',
+    'os.soulagent.desktop.helper.renderer',
   ])
     assert.equal(computerAppRule(bundle).kind, 'blocked', bundle);
   for (const bundle of [
@@ -3530,7 +3532,7 @@ test('docker workspace polls through transient daemon or container restarts with
     workspacePath: '/workspace/thread-2',
     signal: new AbortController().signal,
   });
-  await assert.rejects(fencedSession.exec('echo hi'), /Restart Nod before continuing\./);
+  await assert.rejects(fencedSession.exec('echo hi'), /Restart Soul before continuing\./);
   assert.equal(fencedSpawns, 2);
   assert.equal(fencedWorkspace.available?.(), false);
 
@@ -3563,9 +3565,9 @@ test('docker workspace polls through transient daemon or container restarts with
   });
   const downStarted = Date.now();
   const concurrentFailures = await Promise.all([
-    assert.rejects(downSession.exec('echo 1'), /Restart Nod before continuing\./),
-    assert.rejects(downSession.exec('echo 2'), /Restart Nod before continuing\./),
-    assert.rejects(downSession.exec('echo 3'), /Restart Nod before continuing\./),
+    assert.rejects(downSession.exec('echo 1'), /Restart Soul before continuing\./),
+    assert.rejects(downSession.exec('echo 2'), /Restart Soul before continuing\./),
+    assert.rejects(downSession.exec('echo 3'), /Restart Soul before continuing\./),
   ]);
   assert.equal(concurrentFailures.length, 3);
   assert.ok(Date.now() - downStarted < 160);

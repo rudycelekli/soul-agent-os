@@ -29,7 +29,7 @@ function skippedText(run: ScheduleRunPresentation) {
   const stopped = run.skipped.filter((skip) => skip.reason === 'stopped').length;
   const paused = run.skipped.length - stopped;
   return [
-    stopped ? `${runs(stopped)} skipped while Nod was off or this computer was asleep.` : '',
+    stopped ? `${runs(stopped)} skipped while Soul was off or this computer was asleep.` : '',
     paused ? `${runs(paused)} skipped while the model was paused after failed requests.` : '',
   ]
     .filter(Boolean)
@@ -165,7 +165,7 @@ export function ScheduleRunTrack({ run }: { run: ScheduleRunPresentation }) {
         <p className="chat-notice-text">
           {reason}
           {alternative ? ` ${alternative}` : ''}
-          {late ? ` Tried at ${time(run.startedAt)}, when Nod was running again.` : ''}
+          {late ? ` Tried at ${time(run.startedAt)}, when Soul was running again.` : ''}
         </p>
       ) : (
         late && (

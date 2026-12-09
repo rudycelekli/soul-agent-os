@@ -1,9 +1,11 @@
+import { t } from '../lib/i18n';
 import { type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { LayoutGrid, Moon, Settings, Sun } from './icons';
 import { BrandMark } from './brand';
 import { SidebarTeamBots, TeamBotsCard } from './team-bots-card';
 import { Tooltip } from './tooltip';
+import { LanguageToggle } from './language-toggle';
 import { DialogTrigger } from './ui';
 import { desktopSettingsAvailable } from '../lib/desktop';
 import type { AccountControls } from './account-menu';
@@ -40,16 +42,18 @@ export function Sidebar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const unreadLabel =
     unreadCount > 99
-      ? 'More than 99 unread messages'
+      ? t('More than 99 unread messages')
       : unreadPending
         ? unreadCount
-          ? `${unreadCount} or more unread messages`
-          : 'Checking unread messages'
-        : `${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'}`;
+          ? t('{count} or more unread messages', { count: unreadCount })
+          : t('Checking unread messages')
+        : t(unreadCount === 1 ? '{count} unread message' : '{count} unread messages', {
+            count: unreadCount,
+          });
   const chatLabel = [
     'Chat',
     unreadCount || unreadPending ? unreadLabel : null,
-    presence === 'waiting' ? 'waiting for you' : presence === 'working' ? 'Nod is working' : null,
+    presence === 'waiting' ? t('waiting for you') : presence === 'working' ? t('Soul is working') : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -72,7 +76,7 @@ export function Sidebar({
   const mobileSheetBody = useRef<HTMLDivElement>(null);
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => 'light');
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
-  const themeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  const themeLabel = theme === 'dark' ? t('Switch to light theme') : t('Switch to dark theme');
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const desktop = desktopSettingsAvailable();
@@ -197,12 +201,12 @@ export function Sidebar({
     };
   }, [mac, desktop]);
   return (
-    <aside className="sidebar" aria-label="Sidebar">
+    <aside className="sidebar" aria-label={t('Sidebar')}>
       <div className="sidebar-header">
         <a
           href="/"
           className="brand"
-          aria-label="Nod"
+          aria-label="Soul"
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
@@ -210,10 +214,10 @@ export function Sidebar({
           }}
         >
           <BrandMark />
-          <span>Nod</span>
+          <span className="soul-wordmark">soul<em>agent os</em></span>
         </a>
       </div>
-      <nav className="main-nav" aria-label="Main navigation" id="sidebar-navigation">
+      <nav className="main-nav" aria-label={t('Main navigation')} id="sidebar-navigation">
         <ul
           onKeyDown={(event) => {
             if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -239,10 +243,10 @@ export function Sidebar({
             const label = desktop ? shortcutLabel(item.key, mac) : undefined;
             return (
               <li key={item.path}>
-                <Tooltip content={item.label} shortcut={label} side="right" forceOpen={hints}>
+                <Tooltip content={t(item.label)} shortcut={label} side="right" forceOpen={hints}>
                   <a
                     href={item.path}
-                    aria-label={item.path === '/' ? chatLabel : item.label}
+                    aria-label={item.path === '/' ? chatLabel : t(item.label)}
                     aria-current={path === item.path ? 'page' : undefined}
                     aria-keyshortcuts={
                       desktop ? `${mac ? 'Meta' : 'Control'}+${item.key}` : undefined
@@ -266,7 +270,7 @@ export function Sidebar({
                       {item.path === '/' && unreadBadge}
                       {item.path === '/' && statusDot}
                     </span>
-                    <span className="nav-label">{item.label}</span>
+                    <span className="nav-label">{t(item.label)}</span>
                   </a>
                 </Tooltip>
               </li>
@@ -311,7 +315,7 @@ export function Sidebar({
           <DialogTrigger
             ref={mobileTrigger}
             className="mobile-menu-trigger"
-            aria-label="Navigation menu"
+            aria-label={t('Navigation menu')}
           >
             <LayoutGrid size={24} aria-hidden="true" />
           </DialogTrigger>
@@ -319,12 +323,12 @@ export function Sidebar({
             <DialogPrimitive.Backdrop className="mobile-sheet-backdrop" />
             <DialogPrimitive.Popup
               className="mobile-sheet"
-              aria-label="Navigation menu"
+              aria-label={t('Navigation menu')}
               initialFocus={mobileSheetBody}
               finalFocus={false}
             >
               <div ref={mobileSheetBody} className="mobile-sheet-body" tabIndex={-1}>
-                <nav className="mobile-sections" aria-label="Sections">
+                <nav className="mobile-sections" aria-label={t('Sections')}>
                   {sidebarItems.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -332,7 +336,7 @@ export function Sidebar({
                         key={item.path}
                         href={item.path}
                         className="mobile-section"
-                        aria-label={item.path === '/' ? chatLabel : item.label}
+                        aria-label={item.path === '/' ? chatLabel : t(item.label)}
                         aria-current={path === item.path ? 'page' : undefined}
                         onClick={(event) => {
                           if (
@@ -351,7 +355,7 @@ export function Sidebar({
                         <span className="nav-icon">
                           <Icon size={20} solid={path === item.path} aria-hidden="true" />
                         </span>
-                        <span>{item.label}</span>
+                        <span>{t(item.label)}</span>
                         {item.path === '/' && unreadBadge}
                       </a>
                     );
@@ -380,7 +384,7 @@ export function Sidebar({
                         }}
                       >
                         <Settings size={20} aria-hidden="true" />
-                        <span>Settings</span>
+                        <span>{t('Settings')}</span>
                       </button>
                     </div>
                   </>
@@ -391,6 +395,7 @@ export function Sidebar({
         </DialogPrimitive.Root>
       </div>
       <div className="sidebar-bottom">
+        <LanguageToggle />
         {!account && (
           <Tooltip content={themeLabel} side="right">
             <button
@@ -400,7 +405,7 @@ export function Sidebar({
               onClick={toggleTheme}
             >
               <ThemeIcon size={20} aria-hidden="true" />
-              <span className="nav-label">{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
+              <span className="nav-label">{theme === 'dark' ? t('Light theme') : t('Dark theme')}</span>
             </button>
           </Tooltip>
         )}
@@ -414,7 +419,7 @@ export function Sidebar({
               onDismiss={account.onTeamBotsDismiss}
             />
             <Tooltip
-              content="Settings"
+              content={t('Settings')}
               shortcut={desktop ? shortcutLabel(',', mac) : undefined}
               side="right"
               forceOpen={hints}
@@ -422,13 +427,13 @@ export function Sidebar({
               <button
                 type="button"
                 className={`nav-link ${path.startsWith('/settings') ? 'nav-link-active' : ''}`}
-                aria-label="Settings"
+                aria-label={t('Settings')}
                 aria-current={path.startsWith('/settings') ? 'page' : undefined}
                 aria-keyshortcuts={desktop ? `${mac ? 'Meta' : 'Control'}+,` : undefined}
                 onClick={(event) => account.onSettings('General', event.currentTarget)}
               >
                 <Settings size={20} solid={path.startsWith('/settings')} aria-hidden="true" />
-                <span className="nav-label">Settings</span>
+                <span className="nav-label">{t('Settings')}</span>
               </button>
             </Tooltip>
           </>

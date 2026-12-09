@@ -86,7 +86,7 @@ export function BugReportCard({
       .then((snapshot) => {
         if (!feedbackReportData(snapshot.content))
           throw new Error(
-            'Update Nod to prepare a redacted diagnostic report, or continue without one.',
+            'Update Soul to prepare a redacted diagnostic report, or continue without one.',
           );
         reportRef.current = snapshot;
         setReport(snapshot);
@@ -221,7 +221,7 @@ export function BugReportCard({
           <div className="action-card-footer">
             <span className="action-card-status" data-state="done" role="status">
               <Check size={16} aria-hidden="true" />
-              Sent to the Nod team
+              Sent to the Soul team
             </span>
             {sent.issueUrl && (
               <a
@@ -291,10 +291,10 @@ export function BugReportNotice({
   const [reporting, setReporting] = useState(false);
   if (reporting) return <BugReportCard draftId={draftId} title={title} summary={summary} />;
   return (
-    <section className="chat-notice" aria-label="Something broke on Nod's side">
+    <section className="chat-notice" aria-label="Something broke on Soul's side">
       <header className="chat-notice-header">
         <CircleAlert size={16} className="chat-notice-icon" aria-hidden="true" />
-        <span className="chat-notice-title">Something broke on Nod's side.</span>
+        <span className="chat-notice-title">Something broke on Soul's side.</span>
       </header>
       <p className="chat-notice-text">Ask again, or send us a report so we can fix it.</p>
       <div className="chat-notice-actions">

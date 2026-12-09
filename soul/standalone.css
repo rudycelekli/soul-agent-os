@@ -1,0 +1,42 @@
+/* soul-standalone */
+html,
+html body {
+  --focus: #1a1b1f;
+  background: linear-gradient(#3f83d6, #86b7ea 55%, #dfeaf4) fixed;
+  color: #1a1b1f;
+}
+@media (prefers-color-scheme: dark) {
+  html,
+  html body {
+    --focus: #eef0fb;
+    background: linear-gradient(#070b1e, #141b3f 55%, #27305c) fixed;
+    color: #eef0fb;
+  }
+}
+.brand svg,
+main > svg {
+  display: none !important;
+}
+.brand {
+  font-family: Syne, Geist, 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+}
+button,
+.button,
+.return {
+  background: #1a1b1f !important;
+  color: #ffffff !important;
+}
+@media (prefers-color-scheme: dark) {
+  button,
+  .button,
+  .return {
+    background: #eef0fb !important;
+    color: #12162c !important;
+  }
+}
+.progress {
+  border-top-color: currentColor !important;
+}

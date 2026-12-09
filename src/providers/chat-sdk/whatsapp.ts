@@ -30,6 +30,7 @@ import { contactAttachment, locationAttachment } from './content.ts';
 import { whatsappText } from './format.ts';
 import { contactCards, sharedLocation } from '../../shared/channel-content.ts';
 import { errorCode } from '../../shared/error-code.ts';
+import { genericReply, teamInbound } from '../../shared/business-governance.ts';
 
 const silent: SocketConfig['logger'] = {
   level: 'silent',
@@ -117,6 +118,9 @@ export function createWhatsAppLinkedTransport(options: {
   let otherPhone = allowedNumber ?? allowedLid;
   let received = Promise.resolve();
   const drops = new Map<string, { at: number; suppressed: number }>();
+  // Chats of team members who wrote in, so replies can reach them; the channel layer checks again before each delivery that they are still in the team.
+  const teamChats = new Set<string>();
+  const strangerReplies = new Map<string, number>();
   const channel: MessagingChannel = {
     id: 'whatsapp',
     status: 'setup_required',
@@ -152,7 +156,7 @@ export function createWhatsAppLinkedTransport(options: {
     });
     writes = pending.catch((cause) => {
       if (!closed && !halted)
-        stop('failed', 'Nod could not save the WhatsApp device keys. Select Reconnect.', cause);
+        stop('failed', 'Soul could not save the WhatsApp device keys. Select Reconnect.', cause);
     });
     return pending;
   }
@@ -353,7 +357,7 @@ export function createWhatsAppLinkedTransport(options: {
     const at = Number(message.messageTimestamp) * 1000 || Date.now();
     if (!id) return drop('missing_id', message);
     if (sentIds.has(id)) return drop('own_echo', message);
-    const source = await sender(message, current);
+    let source = await sender(message, current);
     if (closed || halted || socket !== current) return;
     if (typeof source === 'string') return drop(source, message);
     if (!('stranger' in source) && revokedLids.has(source.jid)) return drop('not_owner', message);
@@ -362,19 +366,32 @@ export function createWhatsAppLinkedTransport(options: {
       const code = /^[A-Za-z0-9_-]{32}$/.exec(
         (content?.conversation ?? content?.extendedTextMessage?.text ?? '').trim(),
       )?.[0];
-      if (!code || !allowPairing) return drop('not_owner', message);
-      pairing = {
-        channelId: 'whatsapp',
-        accountId: channel.accountId!,
-        senderId: source.stranger,
-        senderName: message.pushName?.trim().slice(0, 200) || 'Your other phone',
-        messageId: id,
-        threadId: source.jid,
-        code,
-        sentAt: new Date(at),
-      };
-      inputListener?.();
-      return;
+      if (code) {
+        if (!allowPairing) return drop('not_owner', message);
+        pairing = {
+          channelId: 'whatsapp',
+          accountId: channel.accountId!,
+          senderId: source.stranger,
+          senderName: message.pushName?.trim().slice(0, 200) || 'Your other phone',
+          messageId: id,
+          threadId: source.jid,
+          code,
+          sentAt: new Date(at),
+        };
+        inputListener?.();
+        return;
+      }
+      // Team members write to the business number too. Anyone else gets no answer, or only the fixed reply when the owner restricted Soul to the team.
+      const team = await teamInbound({ channel: 'whatsapp', id: source.stranger }).catch(
+        () => undefined,
+      );
+      if (closed || halted || socket !== current) return;
+      if (team?.policy !== 'converse') {
+        if (team?.policy === 'generic') answerStranger(source.jid);
+        return drop('not_owner', message);
+      }
+      teamChats.add(source.jid);
+      source = { phone: source.stranger, jid: source.jid };
     }
     if (!content)
       return drop(
@@ -440,7 +457,7 @@ export function createWhatsAppLinkedTransport(options: {
       })
       .catch((cause) => {
         if (!closed && !halted)
-          stop('failed', 'Nod could not read a WhatsApp message. Select Reconnect.', cause);
+          stop('failed', 'Soul could not read a WhatsApp message. Select Reconnect.', cause);
       });
     return received;
   }
@@ -559,7 +576,7 @@ export function createWhatsAppLinkedTransport(options: {
           void clearSaved().catch(() => {
             stop(
               'failed',
-              'Nod could not remove the signed-out WhatsApp device keys. Select Reconnect.',
+              'Soul could not remove the signed-out WhatsApp device keys. Select Reconnect.',
             );
           });
         } else if (
@@ -584,18 +601,18 @@ export function createWhatsAppLinkedTransport(options: {
           stop(
             'failed',
             versionChecked
-              ? 'WhatsApp turned down this version of Nod (405). Update Nod, then select Reconnect.'
-              : 'WhatsApp turned down this version of Nod (405). Nod could not check the current WhatsApp version at web.whatsapp.com. Check the internet connection or firewall, then select Reconnect.',
+              ? 'WhatsApp turned down this version of Soul (405). Update Soul, then select Reconnect.'
+              : 'WhatsApp turned down this version of Soul (405). Soul could not check the current WhatsApp version at web.whatsapp.com. Check the internet connection or firewall, then select Reconnect.',
           );
         } else {
           if (code !== 405) refused = 0;
-          state.error = `WhatsApp disconnected${Number.isInteger(code) ? ` (${code})` : ''}. Nod is trying to reconnect.`;
+          state.error = `WhatsApp disconnected${Number.isInteger(code) ? ` (${code})` : ''}. Soul is trying to reconnect.`;
           channel.error = state.error;
           clearTimeout(reconnect);
           reconnect = setTimeout(
             () =>
               void connect().catch((cause) =>
-                stop('failed', 'Nod could not reconnect to WhatsApp. Select Reconnect.', cause),
+                stop('failed', 'Soul could not reconnect to WhatsApp. Select Reconnect.', cause),
               ),
             Math.min(60_000, 1000 * 2 ** Math.min(attempt++, 6)),
           );
@@ -650,7 +667,7 @@ export function createWhatsAppLinkedTransport(options: {
           void clearSaved().catch(() => {
             stop(
               'failed',
-              'Nod could not remove the expired WhatsApp device keys. Select Reconnect.',
+              'Soul could not remove the expired WhatsApp device keys. Select Reconnect.',
             );
           });
         }, 5 * 60_000);
@@ -661,11 +678,19 @@ export function createWhatsAppLinkedTransport(options: {
       if (!closed && !halted)
         stop(
           'failed',
-          'Nod could not start the saved WhatsApp connection. Select Reconnect.',
+          'Soul could not start the saved WhatsApp connection. Select Reconnect.',
           cause,
         );
     });
     await starting;
+  }
+  function answerStranger(jid: string) {
+    const now = Date.now();
+    if (now - (strangerReplies.get(jid) ?? 0) < 86_400_000) return;
+    strangerReplies.set(jid, now);
+    while (strangerReplies.size > 1000)
+      strangerReplies.delete(strangerReplies.keys().next().value!);
+    void send(jid, { text: genericReply }).catch(() => {});
   }
   async function send(
     jid: string,
@@ -709,7 +734,7 @@ export function createWhatsAppLinkedTransport(options: {
       input.channelId !== 'whatsapp' ||
       input.accountId !== channel.accountId ||
       !/^\d+@(s\.whatsapp\.net|lid)$/.test(input.threadId) ||
-      (!otherPhone && !selfChat(input.threadId))
+      (!otherPhone && !selfChat(input.threadId) && !teamChats.has(input.threadId))
     )
       throw new Error('The WhatsApp target is unavailable.');
   };
@@ -920,7 +945,7 @@ export function createWhatsAppLinkedTransport(options: {
         try {
           await clearSaved();
         } catch (cause) {
-          stop('failed', 'Nod could not remove the WhatsApp device keys.', cause);
+          stop('failed', 'Soul could not remove the WhatsApp device keys.', cause);
           throw cause;
         }
         channel.available = false;

@@ -179,6 +179,11 @@ import { runtimeAccount } from './account-profile.ts';
 import { createAccountSession } from './account.ts';
 import { connectedGmail } from '../shared/onboarding.ts';
 import { createPostgresObjectStore } from './object-storage.ts';
+import { createBusinessPeople } from './business-people.ts';
+import { createBusinessDashboardAgent } from './business-dashboard-agent.ts';
+import { createBusinessDashboard } from './business-dashboard.ts';
+import { createBusinessAgent } from './business-profile-agent.ts';
+import { createBusinessProfile } from './business-profile.ts';
 import { loadPrivacyNoticeFile, registerPrivacyNotice } from './privacy.ts';
 import { createDocumentation } from './documentation.ts';
 import { initializeDatabase, pool } from './db.ts';
@@ -1181,6 +1186,77 @@ async function initializeApplication(
     store: memoryStore,
     analytics: captureAnalytics,
   });
+  const businessProfile = createBusinessProfile({ pool, ownerId, memory });
+  await businessProfile.initialize();
+  const businessPeople = createBusinessPeople({ pool, ownerId });
+  await businessPeople.initialize();
+  const businessAgent = createBusinessAgent({
+    profile: businessProfile,
+    people: businessPeople,
+    trust: () => trust,
+    approvals: () => approvals,
+    readWorkspaceFile: (turn, path, maxBytes) =>
+      workspace.readArtifact(turn.threadId, path, maxBytes, 'attachment'),
+    writeWorkspaceFile: (turn, path, bytes) => workspace.writeArtifact(turn.threadId, path, bytes),
+  });
+  const businessDashboard = createBusinessDashboard({
+    pool,
+    ownerId,
+    profile: businessProfile,
+    sources: {
+      openTasks: async () => {
+        const [list, done] = await Promise.all([
+          tasks.read(),
+          pool.query<{ count: number }>(
+            "SELECT count(*)::int AS count FROM tasks WHERE owner_id=$1 AND state='done' AND closed_at>now()-interval '7 days'",
+            [ownerId],
+          ),
+        ]);
+        const open = list.filter((task) => task.status !== 'done' && task.status !== 'cancelled');
+        return {
+          open: open.length,
+          waiting: open.filter((task) => task.status === 'needs_you').length,
+          doneLast7Days: done.rows[0]?.count ?? 0,
+        };
+      },
+      schedules: async () => {
+        const active = (await personal.listSchedules()).filter((schedule) => schedule.enabled);
+        const next = active
+          .flatMap((schedule) =>
+            schedule.nextRun ? [{ title: schedule.title, at: schedule.nextRun }] : [],
+          )
+          .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0];
+        return { active: active.length, next: next ?? null };
+      },
+      approvals: async () => {
+        const { rows } = await pool.query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM approvals a
+           JOIN turns u ON u.id=a.turn_id AND u.owner_id=a.owner_id
+           WHERE a.owner_id=$1 AND a.status='pending' AND u.status IN ('running','waiting')`,
+          [ownerId],
+        );
+        return { pending: rows[0]?.count ?? 0 };
+      },
+      spend: async () => {
+        const view = await ledger.read();
+        return { monthUsd: view.month.spentUsd, limitUsd: view.limit?.monthlyUsd ?? null };
+      },
+      activity: async (limit) =>
+        (await ledger.within({}, limit)).entries.map(({ at, title, source }) => ({
+          at,
+          title,
+          source,
+        })),
+      scheduleTitles: async () =>
+        (await personal.listSchedules()).map(({ id, title, enabled }) => ({ id, title, enabled })),
+    },
+  });
+  await businessDashboard.initialize();
+  const businessDashboardAgent = createBusinessDashboardAgent({
+    dashboard: businessDashboard,
+    trust: () => trust,
+    approvals: () => approvals,
+  });
   const onboardingProfile = createOnboardingProfile({
     memory,
     profileAnalytics: analytics.personProfileAvailable
@@ -1476,9 +1552,9 @@ async function initializeApplication(
             ? `the task "${await tasks.modelTask(id)}"`
             : 'the task being started'
           : {
-              chat: 'when the owner talks to Nod',
+              chat: 'when the owner talks to Soul',
               schedules: 'schedules without their own model',
-              background: 'work Nod starts on its own',
+              background: 'work Soul starts on its own',
             }[scope];
     return {
       service: modelSource(connection),
@@ -1838,8 +1914,14 @@ async function initializeApplication(
                 null,
                 () => provenance.signal?.aborted === true,
               )
-            : action === 'NOD_limits_update'
-              ? withTurnLock(turnLock, (client) => ledger.setLimits(args, 'agent', client))
+            : action === 'NOD_limits_update' || action.startsWith('NOD_business_')
+              ? withTurnLock(turnLock, (client) =>
+                  action === 'NOD_limits_update'
+                    ? ledger.setLimits(args, 'agent', client)
+                    : action.startsWith('NOD_business_dashboard_')
+                      ? businessDashboardAgent.execute(action, args, client)
+                      : businessAgent.execute(action, args, provenance, client),
+                )
               : scheduleWrite
                 ? transaction(
                     async (client) => {
@@ -1937,7 +2019,10 @@ async function initializeApplication(
         isComputerAction(action)
       )
         return;
-      if (action === 'NOD_limits_update') limitsInput.parse(args);
+      if (action.startsWith('NOD_business_profile_')) businessAgent.validate(action, args);
+      else if (action.startsWith('NOD_business_dashboard_'))
+        businessDashboardAgent.validate(action, args);
+      else if (action === 'NOD_limits_update') limitsInput.parse(args);
       else if (action.startsWith('NOD_')) {
         if (
           ['NOD_schedule_update', 'NOD_schedule_pause', 'NOD_schedule_cancel'].includes(action) &&
@@ -2703,7 +2788,17 @@ async function initializeApplication(
       },
       speech,
       audioReplies: async () => (await speechPreferences.get()).speechReply,
-      manage: createTurnManage({
+      manage: ((
+        manage: ReturnType<typeof createTurnManage>,
+      ): ReturnType<typeof createTurnManage> =>
+        async (turn, action, args, input) => {
+          const { admit, signal, ...provenance } = input;
+          if (action.startsWith('business_profile_'))
+            return businessAgent.request(action, args, { turn, provenance, signal, admit });
+          if (action.startsWith('business_dashboard_'))
+            return businessDashboardAgent.request(action, args, { turn, provenance, signal, admit });
+          return manage(turn, action, args, input);
+        })(createTurnManage({
         ownerId,
         getApprovals: () => approvals,
         getTrust: () => trust,
@@ -2718,7 +2813,7 @@ async function initializeApplication(
         learning,
         getChannels: () => channels,
         activityLog,
-      }),
+      })),
       requestPayment: async (turn, input, show, admit) => {
         await admit?.(true);
         const { image, ...result } = await payments.request(turn, input);
@@ -3121,6 +3216,9 @@ async function initializeApplication(
   sleepNotice?.registerRoutes(app);
   onboardingSuggestions.registerRoutes(app);
   onboardingProfile.registerRoutes(app);
+  businessPeople.registerRoutes(app);
+  businessDashboard.registerRoutes(app);
+  businessProfile.registerRoutes(app);
   tasks.registerRoutes(app);
   triage.registerRoutes(app);
   let channelSettings: Awaited<ReturnType<typeof createChannelSettings>> | undefined;

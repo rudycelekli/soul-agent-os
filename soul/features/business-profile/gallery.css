@@ -1,0 +1,178 @@
+.business-gallery {
+  display: grid;
+  gap: var(--secondary-section-gap);
+}
+
+.business-gallery-hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-control);
+}
+
+.business-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.business-photos > li {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.business-photos img,
+.business-photo-missing {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-sm);
+  background: var(--surface-subtle);
+  object-fit: cover;
+}
+
+.business-photo-missing {
+  display: grid;
+  padding: 8px;
+  place-items: center;
+  color: var(--muted-foreground);
+  font-size: var(--text-control);
+  text-align: center;
+}
+
+.business-gallery-grid > li {
+  align-content: start;
+  justify-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--biz-edge);
+  border-radius: var(--r-lg);
+  background: var(--biz-glass-strong);
+  box-shadow: var(--biz-shadow);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.business-gallery-grid > li:hover,
+.business-gallery-grid > li:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--biz-shadow-hover);
+}
+
+.business-gallery-grid img,
+.business-gallery-grid .business-photo-missing {
+  border-radius: 0;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.business-gallery-grid > li:hover img {
+  transform: scale(1.04);
+}
+
+.business-gallery-frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.business-gallery-frame > img,
+.business-gallery-frame > .business-photo-missing {
+  display: block;
+}
+
+.business-gallery-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(20, 22, 30, 0.55);
+  -webkit-backdrop-filter: blur(var(--blur-card-2));
+  backdrop-filter: blur(var(--blur-card-2));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.business-gallery-meta {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.business-gallery-meta > .input {
+  padding-inline: 6px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.business-gallery-meta > .input:hover,
+.business-gallery-meta > .input:focus {
+  background: var(--biz-chip);
+}
+
+.business-gallery-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.business-gallery-grid select.input.business-gallery-album {
+  width: auto;
+  min-width: 0;
+  max-width: 60%;
+  min-height: 32px;
+  margin-right: auto;
+  padding: 4px 28px 4px 12px;
+  border-color: transparent;
+  background-color: var(--biz-chip);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.business-gallery-actions {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.business-gallery-actions > .button {
+  width: 32px;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: var(--r-pill);
+}
+
+.business-gallery-remove:hover:not(:disabled) {
+  color: var(--bad);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .business-gallery-grid > li,
+  .business-gallery-grid img {
+    transition: none;
+  }
+}
+
+.business-gallery .business-card {
+  min-width: 0;
+}
+
+.business-gallery .tabs-underline {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.business-gallery .tabs-underline .tabs-tab {
+  flex: none;
+}

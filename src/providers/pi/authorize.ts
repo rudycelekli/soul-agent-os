@@ -10,7 +10,7 @@ export function authorizeOpenRouter({ redirectUri }: { redirectUri: string }) {
     state,
     code_challenge: challenge,
     code_challenge_method: 'S256',
-    key_label: 'Nod',
+    key_label: 'Soul',
   }).toString();
   return { url: url.toString(), state, secret: { state, verifier, redirectUri } };
 }

@@ -1,0 +1,217 @@
+{
+  "lang": "es",
+  "ogLocale": "es_419",
+  "name": "Español",
+  "short": "ES",
+  "meta": {
+    "title": "Soul Agent OS · El agente de tu negocio",
+    "description": "Soul es un agente con su propio computador. Cobra facturas, responde reseñas y prepara tus reportes, y pide permiso antes de actuar. Corre en tu equipo, con el modelo que elijas.",
+    "ogDescription": "Un agente que hace el trabajo repetitivo de tu negocio y te pide permiso antes de actuar."
+  },
+  "nav": {
+    "label": "Principal",
+    "how": "Cómo trabaja",
+    "what": "Qué hace",
+    "faq": "Preguntas",
+    "github": "GitHub",
+    "install": "Instalar",
+    "languages": "Idioma"
+  },
+  "hero": {
+    "eyebrow": "Versión preliminar",
+    "titleStart": "El agente de",
+    "words": ["tu negocio", "tu hotel", "tu tienda", "tu clínica", "tu oficina", "tu equipo"],
+    "lead": "Soul tiene su propio computador. Cobra facturas, responde reseñas y prepara tus reportes. Corre en tu equipo, con el modelo que elijas, y te pide permiso antes de actuar.",
+    "download": "Descargar para Mac",
+    "github": "Ver en GitHub",
+    "fine": "Gratis · Licencia Apache 2.0",
+    "allWays": "Todas las formas de instalar"
+  },
+  "demo": {
+    "label": "Ejemplo de conversación con Soul",
+    "question": "¿Qué quedó pendiente de ayer?",
+    "answer": "Dos cosas. Mandé el recordatorio de la factura 1043 y preparé el reporte de la semana. Falta una que necesita tu toque:",
+    "verb": "Responder",
+    "action": "la reseña de 2 estrellas en Booking.",
+    "why": "Me detuve porque la reseña tiene 3 estrellas o menos.",
+    "draft": "«Gracias por avisarnos, Marta. Ya revisamos el aire acondicionado de la habitación 204 y queremos invitarla a volver con una noche sin costo.»",
+    "done": "Respondida en Booking. Quedó en la bitácora.",
+    "note": "Ejemplo ilustrativo. Los datos no son reales."
+  },
+  "statement": {
+    "label": "Cómo trabaja Soul",
+    "text": "Soul hace el trabajo *repetitivo,* te trae lo *delicado* listo para aprobar y deja todo en la bitácora. Tú decides *lo que importa.*"
+  },
+  "marquee": {
+    "first": [
+      "Cobra la factura 1043",
+      "Responde 4 reseñas nuevas",
+      "Prepara el reporte del lunes",
+      "Cotiza con 3 proveedores",
+      "Descarga las cartolas del mes",
+      "Vigila los precios de la competencia",
+      "Pasa los pedidos de Slack a tareas",
+      "Ordena el papeleo tributario"
+    ],
+    "second": [
+      "Resume los correos de la mañana",
+      "Agenda la reunión con el proveedor",
+      "Revisa la reserva de la sala",
+      "Recuerda que Ana lleva la facturación",
+      "Te avisa cuando cambia un precio",
+      "Archiva los documentos por nombre",
+      "Redacta en tu tono",
+      "Pide permiso antes de pagar"
+    ]
+  },
+  "how": {
+    "title": "Trabaja solo. Decides tú.",
+    "lead": "Hace el trabajo repetitivo y te trae lo delicado listo para aprobar, con un toque.",
+    "cards": [
+      {
+        "title": "Pide permiso antes de actuar",
+        "text": "Revisa cada acción contra lo que le pediste y tus reglas. Si no está cubierta, te pregunta. Nunca reintenta solo una acción que quedó a medias."
+      },
+      {
+        "title": "Tiene su propio computador",
+        "text": "Usa un navegador en un computador privado, aparte del tuyo. Puedes mirar lo que hace y tomar el control cuando una página te necesita."
+      },
+      {
+        "title": "Tus claves, en la bóveda",
+        "text": "Guarda contraseñas, códigos y tarjetas en una bóveda cifrada. El agente las usa para iniciar sesión, pero nunca las ve."
+      },
+      {
+        "title": "Recuerda lo que le dices",
+        "text": "Dile una vez que Ana lleva la facturación y lo recuerda. Puedes ver, editar u olvidar cada nota, junto al mensaje de donde salió."
+      },
+      {
+        "title": "Vigila por ti",
+        "text": "Pídele que revise los precios de la competencia cada seis horas. Solo te habla cuando algo cambia."
+      },
+      {
+        "title": "Una sola conversación",
+        "text": "La app, el navegador, WhatsApp y Telegram muestran la misma conversación. Empiezas en el computador y sigues desde el teléfono."
+      },
+      {
+        "title": "Conoce tu negocio",
+        "text": "Tú o Soul completan el perfil de tu negocio y arman un panel con aprobaciones, tareas, gasto del mes y más. Soul los cambia solo cuando tú lo pides con tus palabras o una regla tuya lo cubre; si no, te pregunta."
+      }
+    ]
+  },
+  "tasks": {
+    "title": "Pásale lo que te quita la tarde",
+    "lead": "Trabajos de pestañas, inicios de sesión y formularios. Soul los hace de principio a fin y aprende los pasos para la próxima vez.",
+    "cards": [
+      {
+        "tag": "Cobranza",
+        "title": "Cobra hasta que paguen",
+        "text": "Recordatorios amables. Te pregunta antes de mandar el segundo."
+      },
+      {
+        "tag": "Reputación",
+        "title": "Responde cada reseña",
+        "text": "Redacta en tu tono y se detiene en las de 3 estrellas o menos."
+      },
+      {
+        "tag": "Reportes",
+        "title": "Tus números de la semana",
+        "text": "Cada lunes, desde detrás del inicio de sesión hasta tu planilla, con lo que cambió."
+      },
+      {
+        "tag": "Administración",
+        "title": "El papeleo de fin de mes",
+        "text": "Descarga cartolas y documentos tributarios y los ordena por nombre."
+      },
+      {
+        "tag": "Proveedores",
+        "title": "Cotiza y compara",
+        "text": "Pide tres cotizaciones y te trae la mejor. Compra solo cuando dices que sí."
+      },
+      {
+        "tag": "Equipo",
+        "title": "Pedidos convertidos en tareas",
+        "text": "Lo que llega por correo y Slack pasa a tu gestor de tareas, sin duplicados."
+      }
+    ]
+  },
+  "install": {
+    "title": "Instálalo en minutos",
+    "lead": "En tu Mac, o en un servidor propio para que trabaje todo el día.",
+    "tabs": "Forma de instalar",
+    "tabMac": "Mac",
+    "tabServer": "Servidor",
+    "mac": [
+      {
+        "title": "Descarga Soul",
+        "text": "Un archivo de unos 500 MB. La primera vez que lo abres, descarga su computador privado, de unos 1,7 GB."
+      },
+      {
+        "title": "Ábrelo por primera vez",
+        "text": "Arrastra Soul Agent OS a Aplicaciones y ábrelo. Si macOS muestra un aviso, ve a Configuración del Sistema → Privacidad y seguridad y elige «Abrir igualmente». Solo se pide una vez."
+      },
+      {
+        "title": "Elige su modelo",
+        "text": "Inicia sesión con tu plan de ChatGPT, pega la clave de tu proveedor de IA o usa un modelo local como Ollama. Después, salúdalo."
+      }
+    ],
+    "macRequirements": "Necesitas macOS 14 o posterior, en un Mac con chip de Apple, y unos 20 GB libres.",
+    "server": [
+      {
+        "title": "Pide acceso",
+        "text": "La instalación en servidor se entrega a cada negocio. Escríbenos y te damos el acceso y las instrucciones."
+      },
+      {
+        "title": "Prepara el servidor",
+        "text": "Necesitas Docker con Compose y unos 8 GB de memoria."
+      },
+      {
+        "title": "Enciéndelo con dos comandos",
+        "text": "Uno genera las claves privadas sin mostrarlas y el otro enciende Soul. Después abres la dirección del servidor."
+      }
+    ],
+    "requestAccess": "Pedir acceso",
+    "requestTitle": "Quiero instalar Soul en un servidor",
+    "serverNote": "En un servidor, Soul sigue trabajando aunque apagues tu computador."
+  },
+  "faq": {
+    "title": "Respuestas directas",
+    "items": [
+      {
+        "q": "¿Cuánto cuesta?",
+        "a": "Soul es gratis. Pagas solo el modelo de IA que uses, directo a tu proveedor. Un modelo local no tiene costo por consulta. En Uso ves cuánto lleva gastado."
+      },
+      {
+        "q": "¿Qué modelos puedo usar?",
+        "a": "Tu plan de ChatGPT, o la clave de OpenAI, Anthropic, Google, OpenRouter y muchos más. También modelos locales con Ollama. Puedes cambiarlo cuando quieras."
+      },
+      {
+        "q": "¿En qué idioma funciona?",
+        "a": "Soul te responde en el idioma en que le escribes: español, inglés, portugués y muchos más. Por ahora, los menús de la app están en inglés."
+      },
+      {
+        "q": "¿Dónde quedan mis datos?",
+        "a": "En el computador o servidor donde corre Soul. Tu proveedor de IA recibe lo que hace falta para cada tarea. Cuando conectas apps como Gmail o Slack, esos datos pasan por el servicio que las conecta."
+      },
+      {
+        "q": "¿Puede equivocarse?",
+        "a": "Sí, como cualquier persona nueva en el equipo. Por eso pide permiso para lo que no le autorizaste, trabaja a la vista y deja todo en la bitácora. Puedes detenerlo en cualquier momento."
+      },
+      {
+        "q": "¿Funciona con el computador cerrado?",
+        "a": "En tu Mac trabaja mientras la app está abierta o minimizada en la barra de menú. Si la cierras o el Mac se duerme, espera. Para que trabaje todo el día, instálalo en un servidor."
+      },
+      {
+        "q": "¿Necesito saber programar?",
+        "a": "No. En el Mac se instala como cualquier app y le hablas como a una persona. Para el servidor te ayudamos."
+      }
+    ]
+  },
+  "closing": {
+    "title": "Dale su primer trabajo",
+    "text": "Descárgalo, elige un modelo y pídele lo que te quita más tiempo.",
+    "cta": "Instalar Soul"
+  },
+  "footer": {
+    "license": "Licencia Apache 2.0"
+  }
+}

@@ -15,7 +15,7 @@ export function signInPage(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${succeeded ? 'Signed in' : 'Sign-in failed'} · Nod</title>
+  <title>${succeeded ? 'Signed in' : 'Sign-in failed'} · Soul</title>
   <style nonce="${nonce}">
     :root { color-scheme: light dark; --background: #fdfcfe; --foreground: #211c28; --muted: #6d6273; }
     * { box-sizing: border-box; }
@@ -29,13 +29,14 @@ export function signInPage(
     button:hover { background: #ffd0d9; }
     button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
     @media (prefers-color-scheme: dark) { :root { --background: #1e1b21; --foreground: #f5f1f6; --muted: #ada4b6; } }
-  </style>
+  /* soul-standalone */ html, html body { --focus: #1a1b1f; background: linear-gradient(#3f83d6, #86b7ea 55%, #dfeaf4) fixed; color: #1a1b1f; } @media (prefers-color-scheme: dark) { html, html body { --focus: #eef0fb; background: linear-gradient(#070b1e, #141b3f 55%, #27305c) fixed; color: #eef0fb; } } .brand svg, main > svg { display: none !important; } .brand { font-family: Syne, Geist, 'Helvetica Neue', Arial, sans-serif; font-weight: 800; letter-spacing: -0.03em; text-transform: lowercase; } button, .button, .return { background: #1a1b1f !important; color: #ffffff !important; } @media (prefers-color-scheme: dark) { button, .button, .return { background: #eef0fb !important; color: #12162c !important; } } .progress { border-top-color: currentColor !important; }
+</style>
 </head>
 <body>
   <main aria-labelledby="title">
-    <div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="4"/><circle cx="25" cy="6" r="4" fill="#ff91ac"/></svg><span>Nod</span></div>
+    <div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="4"/><circle cx="25" cy="6" r="4" fill="#ff91ac"/></svg><span>Soul</span></div>
     <h1 id="title">${succeeded ? `${provider ?? 'Your model'} is connected` : 'Sign-in didn’t finish'}</h1>
-    <p>${succeeded ? 'You can close this tab and return to Nod.' : 'Return to Nod and try connecting again.'}</p>
+    <p>${succeeded ? 'You can close this tab and return to Soul.' : 'Return to Soul and try connecting again.'}</p>
     ${succeeded ? '<button type="button" id="close">Close page</button>' : ''}
   </main>
   <script nonce="${nonce}">

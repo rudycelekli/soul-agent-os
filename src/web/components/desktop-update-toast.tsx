@@ -47,17 +47,17 @@ export function DesktopUpdateToast() {
       : (steps[status.phase] ?? 'Please wait…');
   const title = failure
     ? pending
-      ? 'Nod is trying again'
+      ? 'Soul is trying again'
       : {
-          checking: 'Nod could not check for updates',
-          preparing: 'Nod could not prepare the update',
-          downloading: 'Nod could not download the update',
-          restart: 'Nod could not restart to update',
+          checking: 'Soul could not check for updates',
+          preparing: 'Soul could not prepare the update',
+          downloading: 'Soul could not download the update',
+          restart: 'Soul could not restart to update',
         }[failure.phase]
-    : `Nod ${version} is ready`;
+    : `Soul ${version} is ready`;
 
   return (
-    <aside className="desktop-update-toast" role="status" aria-label="Nod update">
+    <aside className="desktop-update-toast" role="status" aria-label="Soul update">
       <span className="desktop-update-toast-icon" aria-hidden="true">
         <ArrowUp size={14} />
       </span>
@@ -67,12 +67,12 @@ export function DesktopUpdateToast() {
           !pending && (
             <>
               <p role="alert">{failure.message}</p>
-              <p>You can keep using Nod.</p>
+              <p>You can keep using Soul.</p>
             </>
           )
         ) : (
           <p>
-            Nod will update when you quit. You can also restart now.{' '}
+            Soul will update when you quit. You can also restart now.{' '}
             <a
               href={`https://github.com/n8n-io/nod/releases/tag/nod-v${encodeURIComponent(version)}`}
               target="_blank"
@@ -122,7 +122,7 @@ export function DesktopUpdateToast() {
                 />
               }
             >
-              Download Nod
+              Download Soul
             </Button>
           )}
           <Button

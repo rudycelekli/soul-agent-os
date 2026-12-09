@@ -1,6 +1,6 @@
 # HTML pages
 
-An HTML page opens inside Nod as a preview next to the chat, and as a downloaded file in a chat app. Write one self-contained `.html` file.
+An HTML page opens inside Soul as a preview next to the chat, and as a downloaded file in a chat app. Write one self-contained `.html` file.
 
 ## What the viewer allows
 
@@ -14,7 +14,7 @@ An HTML page opens inside Nod as a preview next to the chat, and as a downloaded
 
 ## Base
 
-Start every page from this document. It has a light and a dark theme, and the page follows the owner's theme in Nod. Change the colour tokens only when the owner gives a brand or a mood, and change both themes together.
+Start every page from this document. It has a light and a dark theme, and the page follows the owner's theme in Soul. Change the colour tokens only when the owner gives a brand or a mood, and change both themes together.
 
 ```html
 <!doctype html>

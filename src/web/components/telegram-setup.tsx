@@ -84,7 +84,7 @@ export function TelegramSetup({
   const setupError =
     error ||
     (unavailable && !state.paired && !setup?.managed
-      ? 'Set up Nod’s secure key store to connect Telegram.'
+      ? 'Set up Soul’s secure key store to connect Telegram.'
       : '');
 
   function verify(event: React.FormEvent) {
@@ -103,7 +103,7 @@ export function TelegramSetup({
       {setupError && <Notice>{setupError}</Notice>}
       {setup?.managed && (
         <p>
-          Telegram is managed by the server environment. Change its settings there and restart Nod.
+          Telegram is managed by the server environment. Change its settings there and restart Soul.
         </p>
       )}
       {state.paired || setup?.managed ? null : (
@@ -205,7 +205,7 @@ export function TelegramSetup({
                     <div className="telegram-setup-content">
                       {state.needsDelivery ? (
                         <>
-                          <p>Your bot is saved, but Nod could not start receiving messages.</p>
+                          <p>Your bot is saved, but Soul could not start receiving messages.</p>
                           <Button
                             size="sm"
                             data-telegram-primary

@@ -1,0 +1,77 @@
+name: Soul release
+
+on:
+  workflow_run:
+    workflows: ['Soul sync']
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'soul/**'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Publicar aunque esta versión ya esté publicada'
+        type: boolean
+        default: false
+
+concurrency:
+  group: soul-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ secrets.SOUL_PUBLIC_TOKEN }}
+      SOUL_PUBLIC_REPO: nachodev10/soul-agent
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Comprobar si esta versión ya está publicada
+        id: check
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Falta el secreto SOUL_PUBLIC_TOKEN. No se puede publicar." >&2
+            exit 1
+          fi
+          build=$(git rev-parse HEAD)
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          published=$(gh api "repos/$SOUL_PUBLIC_REPO/releases/latest" --jq .body 2>/dev/null \
+            | sed -n 's/.*<!-- soul-build: \([0-9a-f]*\) -->.*/\1/p' || true)
+          if [ "$published" = "$build" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "La versión $build ya es la última publicada."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.check.outputs.skip != '1'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != '1'
+        with:
+          node-version: 24
+
+      - name: Armar el instalador
+        if: steps.check.outputs.skip != '1'
+        run: |
+          git remote add upstream https://github.com/n8n-io/nod.git
+          git fetch -q upstream
+          GH_TOKEN="${{ github.token }}" INSTALL=0 soul/build-mac.sh
+
+      - name: Publicar web e instalador
+        if: steps.check.outputs.skip != '1'
+        env:
+          SOUL_BUILD_ID: ${{ steps.check.outputs.build }}
+        run: |
+          git config --global user.name "soul-release"
+          git config --global user.email "soul-release@users.noreply.github.com"
+          gh auth setup-git
+          RELEASE=1 soul/publish.sh

@@ -1,12 +1,12 @@
 {
   "name": "nod-desktop",
-  "productName": "Nod",
+  "productName": "Soul Agent OS",
   "version": "0.10.11",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "main": "main/main.mjs",
-  "description": "Nod, the open source personal agent from n8n",
+  "description": "Soul Agent OS, el agente de tu negocio",
   "scripts": {
     "postinstall": "node scripts/patch-osx-sign.mjs",
     "start": "node scripts/postgres-binaries.mjs && electron .",

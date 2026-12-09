@@ -37,6 +37,7 @@ import { capturePageview } from './lib/analytics';
 const Usage = lazy(() => import('./pages/usage').then((m) => ({ default: m.Usage })));
 const Vault = lazy(() => import('./pages/vault').then((m) => ({ default: m.Vault })));
 const Apps = lazy(() => import('./pages/apps').then((m) => ({ default: m.Apps })));
+const Business = lazy(() => import('./pages/business-hub').then((m) => ({ default: m.Business })));
 const Channels = lazy(() => import('./pages/channels').then((m) => ({ default: m.Channels })));
 const Artifacts = lazy(() => import('./pages/artifacts').then((m) => ({ default: m.Artifacts })));
 const Payment = lazy(() => import('./pages/payment').then((m) => ({ default: m.Payment })));
@@ -304,7 +305,8 @@ function Workspace({
                   <Vault hidden={path !== '/vault'} />
                 </>
               )}
-              {path === '/apps' && (
+              {path === '/business' && <Business onAsk={askInChat} />}
+            {path === '/apps' && (
                 <Apps
                   key={session.user!.id}
                   configuration={state?.configuration}
@@ -607,7 +609,7 @@ function AuthenticatedApp({
           <Payment key={payment[1]} id={payment[1]} />
         </Suspense>
       ) : onboarding ? (
-        <Suspense fallback={<SetupProgress title="Opening Nod…" />}>
+        <Suspense fallback={<SetupProgress title="Opening Soul…" />}>
           <Onboarding
             user={session.user!}
             onFeedback={openFeedback}
@@ -778,7 +780,7 @@ function AccountApp({
           <Notice>
             {path !== '/'
               ? 'This page needs an updated desktop app or a fresh connection.'
-              : 'Nod could not confirm your desktop session.'}
+              : 'Soul could not confirm your desktop session.'}
           </Notice>
           <div className="notice-actions">
             {path !== '/' && (
@@ -799,11 +801,11 @@ function AccountApp({
           </div>
         </main>
       );
-  if (sessionState.loading) return <SetupProgress title="Opening Nod…" />;
+  if (sessionState.loading) return <SetupProgress title="Opening Soul…" />;
   if (!session?.user || !session.settings)
     return (
       <main className="initial-loading">
-        <Notice>{sessionState.error || 'Nod could not be opened.'}</Notice>
+        <Notice>{sessionState.error || 'Soul could not be opened.'}</Notice>
         <Button variant="outline" onClick={() => void sessionState.refresh()}>
           Try again
         </Button>
@@ -855,7 +857,7 @@ export function App({ sessionState }: { sessionState: ReturnType<typeof useSessi
     <>
       {desktopSettingsAvailable() && <div className="desktop-titlebar" aria-hidden="true" />}
       {updating ? (
-        <SetupProgress title="Updating Nod…" description="Nod reopens when it’s done." />
+        <SetupProgress title="Updating Soul…" description="Soul reopens when it’s done." />
       ) : /^\/privacy\/?$/.test(path) ? (
         <Suspense fallback={null}>
           <Privacy />
