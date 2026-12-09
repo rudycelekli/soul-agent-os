@@ -321,7 +321,14 @@ export const edits = {
     ["'Sign in again to keep using it.'", "t('Sign in again to keep using it.')"],
     ['aria-label="All providers"', "aria-label={t('All providers')}"],
     ["'Keep current' : 'Back'", "t('Keep current') : t('Back')"],
-    ['Finish signing in, then come back here.', "{t('Finish signing in, then come back here.')}"],
+    [
+      "'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then come back here.'",
+      "t(\n              'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then come back here.',\n            )",
+    ],
+    [
+      ": 'Finish signing in, then come back here.'",
+      ": t('Finish signing in, then come back here.')",
+    ],
     ['        Cancel\n      </Button>', "        {t('Cancel')}\n      </Button>"],
     [
       '<summary>Sign-in page didn’t open?</summary>',

@@ -378,7 +378,7 @@ export function BusinessTeam({ active, onAsk }: { active: boolean; onAsk(text: s
                   <label key={category}>
                     <Checkbox
                       checked={draft.approves.includes(category)}
-                      onChange={(event) => toggle(category, event.target.checked)}
+                      onCheckedChange={(checked) => toggle(category, checked)}
                     />
                     {t(approvalCategoryLabels[category])}
                   </label>

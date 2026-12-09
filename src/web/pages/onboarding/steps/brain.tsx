@@ -277,8 +277,10 @@ function Waiting({ c }: { c: Connect }) {
       <Spinner />
       <p className="ob-brain-wait">
         {c.flow.signIn && !c.flow.signIn.url
-          ? 'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then come back here.'
-          : '{t('Finish signing in, then come back here.')}'}
+          ? t(
+              'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then come back here.',
+            )
+          : t('Finish signing in, then come back here.')}
       </p>
       <Button
         variant="ghost"
@@ -806,7 +808,9 @@ export function Brain({ arrived, onNext, onBack }: StepProps) {
             </li>
           );
         })}
-        {!visible.length && <li className="ob-brain-empty">{t('No providers match this search.')}</li>}
+        {!visible.length && (
+          <li className="ob-brain-empty">{t('No providers match this search.')}</li>
+        )}
         {!expanded && (
           <li>
             <button

@@ -137,6 +137,8 @@ export const spanish: Record<string, string> = {
     'Busca facturas impagas y vencidas y redacta un recordatorio amable para cada una.',
   Finish: 'Terminar',
   'Finish signing in, then come back here.': 'Termina de iniciar sesión y vuelve aquí.',
+  'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then come back here.':
+    'Conectando mediante Claude Code. Si abre una página de inicio de sesión en tu navegador, termínala allí y vuelve aquí.',
   'for better results': 'para mejores resultados',
   'For me': 'Para mí',
   'For my clients': 'Para mis clientes',
