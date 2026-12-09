@@ -210,6 +210,16 @@ El código vive en [`soul/features/business-profile/`](soul/features/business-pr
 
 Si una actualización mueve un ancla, `node soul/apply.mjs` termina con error y nombra el archivo, `soul/sync.sh` deja todo como estaba y GitHub te avisa por correo. Abre ese archivo, busca dónde quedó el texto y corrige el ancla en `soul/features/business-profile/hooks.mjs`. Luego corre `node soul/apply.mjs`.
 
+## Sistema de diseño
+
+Los colores, las fuentes y las formas de Soul salen del sistema de diseño de Soul (cielo en degradado, superficies de vidrio, sin color de acento: lo seleccionado se rellena con la tinta). Viven en [`soul/theme.css`](soul/theme.css) como variables CSS y `soul/apply.mjs` las copia a `src/web/soul-theme.css`.
+
+- Radios: `--r-xl` 32, `--r-act` 28, `--r-lg` 24, `--r-bubble` 21, `--r-sm` 16, `--r-md` 13 y `--r-pill`. Las variables de Nod (`--card-radius`, `--dialog-radius` y las demás) apuntan a estos.
+- Desenfoque: `--blur-card` 26 para tarjetas, barra lateral y compositor, `--blur-card-2` 20 para mensajes y artefactos, `--blur-pop` 30 para menús y `--blur-sheet` 40 para diálogos.
+- `--track` es el relleno de los controles al pasar el cursor y el fondo de las barras de progreso.
+
+Las hojas de Negocio usan estas variables en lugar de números sueltos. Si cambias un radio o un desenfoque, cámbialo en `soul/theme.css`. No hay prueba automática de estilos: para revisar un cambio, abre la app en claro y en oscuro.
+
 ## Idiomas: inglés y español
 
 La app está en inglés y en español. La primera vez se abre en el idioma del navegador (español si el navegador está en español, inglés en los demás casos). Para cambiarlo, usa el botón English / Español del menú izquierdo, junto a Ajustes. La elección queda guardada en ese navegador.
