@@ -1,5 +1,5 @@
 diff --git a/src/providers/chat-sdk/index.ts b/src/providers/chat-sdk/index.ts
-index dc304f1ced855b39475f61107fcc988cd8a92587..586df4532d389ad8c37a9d1882a62b49f6b86785 100644
+index 8043ec8ce105c7ff6de539f52cd679e3eceee6b3..1c88d1ac2b79aaaff11a7fd06558d39d1af116f7 100644
 --- a/src/providers/chat-sdk/index.ts
 +++ b/src/providers/chat-sdk/index.ts
 @@ -24,6 +24,7 @@ import {
@@ -8,9 +8,9 @@ index dc304f1ced855b39475f61107fcc988cd8a92587..586df4532d389ad8c37a9d1882a62b49
  import { errorCode } from '../../shared/error-code.ts';
 +import { genericReply, teamInbound } from '../../shared/business-governance.ts';
  import { shorten } from '../../shared/text.ts';
- import {
-   canDeliverWhatsAppLiteral,
-@@ -229,6 +230,10 @@ class Telegram extends TelegramAdapter {
+ import { telegramText, whatsappText } from './format.ts';
+ import { contactCards, sharedLocation } from '../../shared/channel-content.ts';
+@@ -214,6 +215,10 @@ class Telegram extends TelegramAdapter {
      return this.buildReplyParameters(replyToMessageId, chatId);
    }
  
@@ -21,7 +21,7 @@ index dc304f1ced855b39475f61107fcc988cd8a92587..586df4532d389ad8c37a9d1882a62b49
    typing(threadId: string, signal?: AbortSignal) {
      return this.telegramFetch(
        'sendChatAction',
-@@ -515,6 +520,15 @@ export function createChatSdkTransport(
+@@ -500,6 +505,15 @@ export function createChatSdkTransport(
        ? { supportsAttachments: true, replyWindowMs: 86400000, presenceMs: 20000 }
        : { supportsAttachments: true, presenceMs: 3000 }),
    }));
@@ -37,7 +37,7 @@ index dc304f1ced855b39475f61107fcc988cd8a92587..586df4532d389ad8c37a9d1882a62b49
    const error = (status: number, message: string): MessagingWebhookResult => ({
      status,
      body: { error: message },
-@@ -961,8 +975,19 @@ export function createChatSdkTransport(
+@@ -937,8 +951,19 @@ export function createChatSdkTransport(
          );
          if (pairing) return { ...accepted(), pairing };
          if (String(parsed.data.from.id) !== env.TELEGRAM_ALLOWED_USER_ID) {

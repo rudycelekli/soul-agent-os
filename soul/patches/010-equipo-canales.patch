@@ -1,5 +1,5 @@
 diff --git a/src/server/channels.ts b/src/server/channels.ts
-index 9d19d2709aece06fb0bf9609ad2cc916fa474e4e..9c7078fcc0433dcf0fbd4d98bd8ce5e43b5301f8 100644
+index ce191b3532e9ceede4908d2d5af4c19dea2ccb51..b8c67bdfddcb9f8acd3e55d3647788c5a425e193 100644
 --- a/src/server/channels.ts
 +++ b/src/server/channels.ts
 @@ -35,6 +35,14 @@ import type { ChatConfirmationInput } from './approvals.ts';

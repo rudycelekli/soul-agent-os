@@ -57,10 +57,8 @@ export function DataSharing({
 }) {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <button type="button" className={className}>
-          How Soul uses your data
-        </button>
+      <DialogTrigger render={<button type="button" className={className} />}>
+        How Soul uses your data
       </DialogTrigger>
       <DialogContent className="data-sharing">
         <DialogTitle>How Soul uses your data</DialogTitle>
@@ -128,9 +126,7 @@ export function DataSharing({
           <a href={detailsUrl} target="_blank" rel="noreferrer">
             Full details <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-          <DialogClose asChild>
-            <Button>Got it</Button>
-          </DialogClose>
+          <DialogClose render={<Button />}>Got it</DialogClose>
         </div>
       </DialogContent>
     </Dialog>

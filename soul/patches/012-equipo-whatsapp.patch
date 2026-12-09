@@ -1,9 +1,9 @@
 diff --git a/src/providers/chat-sdk/whatsapp.ts b/src/providers/chat-sdk/whatsapp.ts
-index 9bcd0c7d4cd473fcf37efd1062a983839dd546a4..a5fedc0190fcea58c0a08e366a9e8dbc15f16c25 100644
+index 933ffed971b04a1df865ad9be7bac4213b15d9a4..94d3587ba0b1a2c57db4c339eb48509f8c0eece2 100644
 --- a/src/providers/chat-sdk/whatsapp.ts
 +++ b/src/providers/chat-sdk/whatsapp.ts
 @@ -30,6 +30,7 @@ import { contactAttachment, locationAttachment } from './content.ts';
- import { canDeliverWhatsAppLiteral, whatsappText } from './format.ts';
+ import { whatsappText } from './format.ts';
  import { contactCards, sharedLocation } from '../../shared/channel-content.ts';
  import { errorCode } from '../../shared/error-code.ts';
 +import { genericReply, teamInbound } from '../../shared/business-governance.ts';

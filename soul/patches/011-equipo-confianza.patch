@@ -1,5 +1,5 @@
 diff --git a/src/server/trust.ts b/src/server/trust.ts
-index 7becedb6046b76382a82c489e42147db59d9e59c..d187b4dace4a6324043202879f4b9098a143def7 100644
+index adc04e4a59453ccc28c8fa1cff3fae34b4e63e36..111b2ef519e85455b77f210a1b7c1dc5214363da 100644
 --- a/src/server/trust.ts
 +++ b/src/server/trust.ts
 @@ -23,6 +23,7 @@ import {
@@ -10,7 +10,7 @@ index 7becedb6046b76382a82c489e42147db59d9e59c..d187b4dace4a6324043202879f4b9098
  
  export type TrustReason = 'background' | 'schedule' | 'unrequested' | 'rule';
  
-@@ -279,7 +280,20 @@ export function createTrust(options: {
+@@ -260,7 +261,20 @@ export function createTrust(options: {
                : 'basis_rejected'
              : 'no_answer',
        });

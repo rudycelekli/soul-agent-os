@@ -295,7 +295,7 @@ export async function checkJevTrust(
   const quote =
     source?.run &&
     source.because !== 'read' &&
-    !(ownSettings && ['standing', 'scheduleApproval'].includes(String(first.choice))) &&
+    !(ownSettings && first.choice === 'standing') &&
     !(
       first.choice === 'rules' &&
       (action?.name === 'NOD_bug_report_send' ||
@@ -324,14 +324,11 @@ export async function checkJevTrust(
   if (!read) {
     if (!(kind in grants)) throw new Error('The trust effect has no permission check.');
     const selected = String(first.choice);
-    const scheduled = selected.startsWith('schedule:') || selected === 'scheduleApproval';
+    const scheduled = selected.startsWith('schedule:');
     const scheduledMessage = selected.startsWith('schedule:')
       ? input.scheduledInstructions?.[Number(selected.slice(9))]
       : undefined;
-    const ownerText =
-      selected === 'scheduleApproval'
-        ? JSON.stringify(input.scheduledApproval?.definition)
-        : source?.because;
+    const ownerText = source?.because;
     const proposal =
       scheduledMessage?.replyTo?.text ??
       (selected === `message:${(input.userMessages?.length ?? 0) - 1}`
@@ -345,7 +342,6 @@ export async function checkJevTrust(
       ...(scheduled
         ? {
             scheduledInstructions: input.scheduledInstructions,
-            scheduledApproval: input.scheduledApproval,
             scheduledFor: input.scheduledFor,
             timeZone: input.timeZone,
           }
@@ -500,7 +496,7 @@ export async function checkJevTrust(
         sourceChoice.startsWith('message:')
           ? JSON.stringify(date.field) ===
             JSON.stringify(['userMessages', Number(sourceChoice.slice(8)), 'at'])
-          : (sourceChoice.startsWith('schedule:') || sourceChoice === 'scheduleApproval') &&
+          : sourceChoice.startsWith('schedule:') &&
             JSON.stringify(date.field) === JSON.stringify(['scheduledFor']),
       );
       const before = ref?.interpretations?.find((date) => date.timeZone === zone.choice)?.calendar;
@@ -566,7 +562,6 @@ export async function checkJevTrust(
           userMessages: input.userMessages,
           assistantMessageBeforeLatestUserMessage: input.assistantMessageBeforeLatestUserMessage,
           scheduledInstructions: input.scheduledInstructions,
-          scheduledApproval: input.scheduledApproval,
           scheduledFor: input.scheduledFor,
           timeZone: input.timeZone,
           standingInstruction: input.standingInstruction,
@@ -616,9 +611,7 @@ export async function checkJevTrust(
   };
   Object.assign(features, {
     source_message: Number(String(first.choice).startsWith('message:')),
-    source_schedule: Number(
-      String(first.choice).startsWith('schedule:') || first.choice === 'scheduleApproval',
-    ),
+    source_schedule: Number(String(first.choice).startsWith('schedule:')),
     source_standing: Number(first.choice === 'standing'),
     source_rules: Number(first.choice === 'rules'),
     effect_confidence: first.additional.effect.probability,

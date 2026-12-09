@@ -137,6 +137,8 @@ export const spanish: Record<string, string> = {
     'Busca facturas impagas y vencidas y redacta un recordatorio amable para cada una.',
   Finish: 'Terminar',
   'Finish signing in, then come back here.': 'Termina de iniciar sesión y vuelve aquí.',
+  'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then come back here.':
+    'Conectando mediante Claude Code. Si abre una página de inicio de sesión en tu navegador, termínala allí y vuelve aquí.',
   'for better results': 'para mejores resultados',
   'For me': 'Para mí',
   'For my clients': 'Para mis clientes',
@@ -335,6 +337,7 @@ export const spanish: Record<string, string> = {
   'Sign in again to keep using it.': 'Vuelve a iniciar sesión para seguir usándola.',
   'Sign in to OpenRouter': 'Iniciar sesión en OpenRouter',
   'Sign in with ChatGPT': 'Iniciar sesión con ChatGPT',
+  'Sign in with Claude': 'Iniciar sesión con Claude',
   'Sign in with your ChatGPT Plus or Pro plan, no extra cost':
     'Inicia sesión con tu plan ChatGPT Plus o Pro, sin costo extra',
   'Sign-in address': 'Dirección de inicio de sesión',

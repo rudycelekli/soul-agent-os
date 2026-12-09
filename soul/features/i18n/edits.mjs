@@ -268,10 +268,9 @@ export const edits = {
       "'The address of your Bifrost gateway. I use its public price list to track spending.'",
       "t(\n              'The address of your Bifrost gateway. I use its public price list to track spending.',\n            )",
     ],
-    [
-      "'Sign in with ChatGPT' : 'Sign in to OpenRouter'",
-      "t('Sign in with ChatGPT') : t('Sign in to OpenRouter')",
-    ],
+    ["? 'Sign in with ChatGPT'", "? t('Sign in with ChatGPT')"],
+    ["? 'Sign in with Claude'", "? t('Sign in with Claude')"],
+    [": 'Sign in to OpenRouter'", ": t('Sign in to OpenRouter')"],
     ["'Uses your ChatGPT Plus or Pro plan.'", "t('Uses your ChatGPT Plus or Pro plan.')"],
     [
       "'Creates a key for me and uses your OpenRouter credits.'",
@@ -322,7 +321,14 @@ export const edits = {
     ["'Sign in again to keep using it.'", "t('Sign in again to keep using it.')"],
     ['aria-label="All providers"', "aria-label={t('All providers')}"],
     ["'Keep current' : 'Back'", "t('Keep current') : t('Back')"],
-    ['Finish signing in, then come back here.', "{t('Finish signing in, then come back here.')}"],
+    [
+      "'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then come back here.'",
+      "t(\n              'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then come back here.',\n            )",
+    ],
+    [
+      ": 'Finish signing in, then come back here.'",
+      ": t('Finish signing in, then come back here.')",
+    ],
     ['        Cancel\n      </Button>', "        {t('Cancel')}\n      </Button>"],
     [
       '<summary>Sign-in page didn’t open?</summary>',

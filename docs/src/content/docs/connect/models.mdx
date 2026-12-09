@@ -25,7 +25,7 @@ Select **Add connection** (or **Add** when you already have a connection), then 
 | ---------------------------------- | --------------------------------------------------------- | ---------------------------------------- |
 | Google Gemini                      | [AI Studio API key](https://aistudio.google.com/api-keys) | Gemini 4 Argon, medium effort            |
 | OpenAI / ChatGPT                   | API key or existing ChatGPT sign-in                       | GPT-6.2 Sol, medium effort               |
-| Anthropic                          | API key                                                   | Claude Opus 5.5, medium effort           |
+| Anthropic                          | API key or Claude Code sign-in                            | Claude Opus 5.5, medium effort           |
 | OpenRouter                         | API key or browser sign-in                                | GPT-6.1 Sol, medium effort               |
 | Hostinger AI Router                | [hPanel API key](https://hpanel.hostinger.com/ai-router/) | Default Hostinger Model, medium effort   |
 | Google Vertex AI                   | Vertex API key                                            | Gemini 4 Argon, medium effort            |
@@ -48,7 +48,9 @@ New OpenAI and ChatGPT connections prefer GPT-6.2 Sol when OpenAI lists it for y
 Create a Gemini API key with your Google account in AI Studio. Nod recommends Gemini 4 Argon, which requires paid API access. Gemini 4 Carbon, Hydrogen and Neon are also in the picker when Google lists them for your key. Gemini 3.8 Flash is a lower-cost option with a [free tier](https://ai.google.dev/gemini-api/docs/pricing), subject to project quotas and availability. The model picker shows these access limits. The free tier has different data-use terms, so review Google's terms before sending private material.
 :::
 
-Google does not permit third-party assistants to reuse [Gemini CLI OAuth](https://geminicli.com/docs/resources/faq/). A Gemini app subscription is not a Nod sign-in option. Anthropic's [authentication conditions](https://code.claude.com/docs/en/legal-and-compliance) also require an API connection for Claude in Nod.
+Google does not permit third-party assistants to reuse [Gemini CLI OAuth](https://geminicli.com/docs/resources/faq/). A Gemini app subscription is not a Nod sign-in option.
+
+Claude plan sign-in is experimental. It runs through the person's own unmodified [Claude Code](https://code.claude.com/docs/en/setup) installation on the same computer, so the plan's included usage pays for the model. Nod never reads or stores the Claude login. Anthropic has not approved Claude subscriptions inside third-party products; review their [authentication conditions](https://code.claude.com/docs/en/legal-and-compliance) before connecting a plan.
 
 ## Connect a service
 
@@ -124,6 +126,23 @@ ChatGPT sign-in listens on port `1455` where Nod's server runs, or on another fr
 Nod uses keys limited to one workspace directly. For other keys, Nod connects automatically when it finds exactly one workspace that accepts the key. If it finds several, choose a named **Workspace** and save again.
 
 If the connection fails because workspace discovery isn't available, **Enter workspace ID manually** appears. Enter the **Workspace ID (optional)** from [Anthropic's workspace settings](https://platform.claude.com/settings/workspaces), then save again. Your API key stays in the form while you choose. No environment variable is needed when connecting in Nod.
+
+</TabItem>
+<TabItem label="Claude plan">
+
+<Steps>
+
+1. On the computer where you use the Nod desktop app, install Claude Code: `npm install -g @anthropic-ai/claude-code` (version 2.1.280 or newer).
+2. Sign in to your Claude plan in a terminal: `claude auth login`.
+3. In Nod, choose **Anthropic**, then **Sign in with Claude**. If Claude Code is already signed in, the connection completes without a browser window. Otherwise Claude Code opens Anthropic's sign-in page; finish there and return to Nod.
+
+</Steps>
+
+Nod sends each model step to your local `claude` program with its built-in tools disabled and Nod's own tools offered instead. Claude Code makes the request to Anthropic with your plan login, so the plan's included usage pays for it. Nod runs every tool itself after its normal safety check, and never sees, copies or refreshes the Claude credential. macOS, Linux and Windows are supported. Each step starts a fresh `claude` process, and Nod runs at most three of them at once. Sign-in with an Anthropic Console API key or a cloud backend is refused here because it bills API usage instead of the plan; use the API key connection for those.
+
+If the connection says Claude Code is too old, run `claude update` and connect again. If it says Claude Code is signed in to a different account, sign in to the original account in a terminal or reconnect the plan in Nod.
+
+This connection is available only in the Nod desktop app, on the computer where Claude Code is installed and signed in. Server and hosted deployments offer the Anthropic API key connection instead. Plan limits, extra-usage settings and model access stay with your Claude account; when the plan allowance is spent, requests draw paid extra usage only if your account enables it. Set `NOD_CLAUDE_PATH` to point Nod at a specific `claude` executable.
 
 </TabItem>
 <TabItem label="OpenRouter">
@@ -295,7 +314,7 @@ You can also tell Nod, for example "Run my schedules on the light model" or "Use
 
 A change applies from the next turn; work that's already running keeps its model until then. Checking what Nod may do, writing the questions it asks you and reading your answers always use your model. If a model you chose for some work is no longer available, that work fails with the reason instead of switching models, and **Settings > Models** shows it as unavailable so you can choose another. Removing a connection returns the work that used it to its default: the model for its kind of work, else your model. An audio model's **Text support** label names its companion from the same connection. Requests without recordings use that companion; follow-ups that still include recordings use the audio model. Both use the smaller context and output limits of the pair. Your saved model choice stays unchanged.
 
-Without [backup models](#backup-models), a failed model request doesn't move to another connection; the notice above the chat box offers one when you have it. Nod retries a temporary provider error up to three times, waiting 4, 8 and 16 seconds, or once when you have backups. Temporary errors include an overload, a rate limit, and, for hosted providers other than OpenAI-compatible connections, a request that gets no response within 90 seconds of being sent, cache warming included, or that starts answering and then sends nothing for 10 minutes, a window that restarts on each streamed event. Requests to a model server you run, including OpenAI-compatible connections, use a longer silence limit, because local models can take minutes to start answering.
+Without [backup models](#backup-models), a failed model request doesn't move to another connection; the failure notice in the chat offers one when you have it. Nod retries a temporary provider error up to three times, waiting 4, 8 and 16 seconds, or once when you have backups. Temporary errors include an overload, a rate limit, and, for hosted providers other than OpenAI-compatible connections, a request that gets no response within 90 seconds of being sent, cache warming included, or that starts answering and then sends nothing for 10 minutes, a window that restarts on each streamed event. Requests to a model server you run, including OpenAI-compatible connections, use a longer silence limit, because local models can take minutes to start answering.
 
 Background work, such as memory upkeep, uses a smaller model from the same connection when it has one, such as `gpt-6-luna` or `claude-haiku-5-5`. Otherwise it uses your model or, for an audio model, its text companion. The short line about your request in the app's chat status line uses only that smaller model. Without one, or without a known price for it, Nod skips the line. Background work uses the lightest reasoning its model offers: off, minimal, low or medium in that order. The trust check and the approval questions it writes use medium, because a check without reasoning makes mistakes. Either falls back to the model's first effort level if it doesn't offer the levels named here.
 
